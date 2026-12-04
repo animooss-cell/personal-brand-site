@@ -11,7 +11,15 @@ import {
   joinEn,
   joinFa,
 } from "@/lib/site";
-import { CASE_STUDIES, caseStudiesHubMarkdown, caseStudyMarkdown, caseStudyUrl } from "@/lib/case-studies";
+import {
+  CASE_STUDIES,
+  HSE_COURSE_NAME,
+  HSE_COURSE_SLUG,
+  caseStudiesHubMarkdown,
+  caseStudyMarkdown,
+  caseStudyUrl,
+  coursePath,
+} from "@/lib/case-studies";
 import { aiBusinessConsulting, aiBusinessConsultingMarkdown } from "@/lib/content/services/ai-business-consulting";
 import { aiGrowthConsulting, aiGrowthConsultingMarkdown } from "@/lib/content/services/ai-growth-consulting";
 import { aiTrainingAhvaz, aiTrainingAhvazMarkdown } from "@/lib/content/services/ai-training-ahvaz";
@@ -39,6 +47,7 @@ const SERVICES = [
 const RECORD_FA = [
   "۵ دوره‌ی آموزش هوش مصنوعی برای مدیران، رؤسا و کارشناسان فولاد خوزستان: هنر پرامپت‌نویسی، داشبوردسازی با هوش مصنوعی، تهیه‌ی گزارش با هوش مصنوعی، تهیه‌ی گزارش برای مدیران ارشد و «هوش مصنوعی در خدمت تیم روابط عمومی» (۱۶ ساعت در ۲ جلسه، ۲۰ نفر، شهریور ۱۴۰۵)",
   "دوره‌ی تهیه‌ی گزارش با هوش مصنوعی برای فولاد اکسین خوزستان (برگزارکننده: مدیریت آموزش شرکت فولاد خوزستان)",
+  `دوره‌ی «${HSE_COURSE_NAME}» برای پرسنل فولاد اکسین خوزستان (۴ جلسه‌ی ۴ ساعته، تخصصی و عملیاتی): ${url(coursePath(HSE_COURSE_SLUG))}`,
   "برگزاری دوره‌ی حضوری هوش مصنوعی برای شرکت گروه توسعه فراگیر در تهران",
   "مدیر تیم اجرایی هکاتون سلامت کیش",
   `${STARTUP_WEEKEND_ROLE} استارتاپ ویکندهای ${joinFa(STARTUP_WEEKEND_CITIES)}`,
@@ -48,6 +57,7 @@ const RECORD_FA = [
 const RECORD_EN = [
   "5 AI training courses for managers, heads and specialists of Khuzestan Steel (Foolad Khuzestan): prompt writing, AI dashboards, AI-assisted reporting, reporting for senior managers, and “AI in Service of the PR Team” (هوش مصنوعی در خدمت تیم روابط عمومی; 16 hours in 2 sessions, 20 participants, Shahrivar 1405 / August–September 2026)",
   "AI-assisted reporting course for Foolad Oxin Khuzestan (organized by the Khuzestan Steel training department)",
+  `“AI in Service of the HSE Team, with a Smart Employee Approach” (${HSE_COURSE_NAME}) for Foolad Oxin Khuzestan staff (4 sessions of 4 hours, specialized and hands-on): ${url(coursePath(HSE_COURSE_SLUG))}`,
   "In-person AI course for Faragir Development Group (گروه توسعه فراگیر) in Tehran",
   "Executive team lead of the Kish Health Hackathon",
   `Startup Weekend ${STARTUP_WEEKEND_ROLE_EN} in ${joinEn(STARTUP_WEEKEND_CITIES_EN)}`,
@@ -62,7 +72,7 @@ const AUDIENCE_EN =
 const CASE_STUDY_EN: Record<string, string> = {
   "foolad-khuzestan-ai-training-program": "5 AI courses for Khuzestan Steel",
   "foolad-khuzestan-pr-ai-training": "AI training for the Khuzestan Steel public relations team",
-  "foolad-oxin-ai-training": "AI-assisted reporting course for Foolad Oxin Khuzestan",
+  "foolad-oxin-ai-training": "AI courses for Foolad Oxin Khuzestan: reporting and HSE",
 };
 
 const list = (items: string[]) => items.map((i) => `- ${i}`).join("\n");

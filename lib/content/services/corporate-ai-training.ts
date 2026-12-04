@@ -1,7 +1,7 @@
 import { mdFaq, mdHeading, mdJoin, mdLink, mdList } from "@/lib/markdown";
 import { richToMarkdown, type Rich } from "@/lib/rich";
 import { ENTITY_BIO_FA, ENTITY_BIO_HEADING } from "@/lib/site";
-import { CASE_STUDIES, caseStudyPath } from "@/lib/case-studies";
+import { CASE_STUDIES, HSE_COURSE_NAME, caseStudyPath, coursePath, linkedCourses } from "@/lib/case-studies";
 
 // صفحه‌ی ملی «دوره هوش مصنوعی سازمانی» (/services/corporate-ai-training).
 // صفحه‌ی محلی همین موضوع /services/ai-training-ahvaz است؛ کلیدواژه‌ها جدا نگه داشته شده‌اند
@@ -56,6 +56,12 @@ export const corporateAiTraining = {
   recordsHeading: "مشتریان و سوابق",
   recordsIntro:
     "عبدالله احمدیان تا امروز ۵ دوره‌ی آموزش هوش مصنوعی برای مدیران، رؤسا و کارشناسان فولاد خوزستان برگزار کرده است. نمونه‌کارها و سوابق:",
+  // دوره‌هایی از نمونه‌کارها که صفحه‌ی دوره‌ی جداگانه دارند (مثل دوره‌ی HSE فولاد اکسین)
+  courseRecords: CASE_STUDIES.flatMap(linkedCourses).map((k) => ({
+    title: `دوره‌ی «${k.title}»`,
+    path: coursePath(k.courseSlug),
+    note: [k.audience && `برای ${k.audience}`, k.facts].filter(Boolean).join("؛ "),
+  })),
   // سوابقی که صفحه‌ی نمونه‌کار جداگانه ندارند
   otherRecords: [
     {
@@ -74,7 +80,7 @@ export const corporateAiTraining = {
     },
     {
       q: "مدرس دوره کیست و چه سابقه‌ای در آموزش سازمانی دارد؟",
-      a: "مدرس دوره عبدالله احمدیان است، مدرس و مشاور هوش مصنوعی سازمانی در اهواز. او تا امروز ۵ دوره‌ی آموزش هوش مصنوعی برای مدیران، رؤسا و کارشناسان فولاد خوزستان، دوره‌ی تهیه‌ی گزارش با هوش مصنوعی برای فولاد اکسین خوزستان و یک دوره‌ی حضوری برای شرکت گروه توسعه فراگیر در تهران برگزار کرده است.",
+      a: `مدرس دوره عبدالله احمدیان است، مدرس و مشاور هوش مصنوعی سازمانی در اهواز. او تا امروز ۵ دوره‌ی آموزش هوش مصنوعی برای مدیران، رؤسا و کارشناسان فولاد خوزستان، دوره‌ی تهیه‌ی گزارش با هوش مصنوعی و دوره‌ی «${HSE_COURSE_NAME}» برای فولاد اکسین خوزستان و یک دوره‌ی حضوری برای شرکت گروه توسعه فراگیر در تهران برگزار کرده است.`,
     },
     {
       q: "دوره در چه قالب‌هایی برگزار می‌شود؟",
@@ -118,6 +124,7 @@ export function corporateAiTrainingMarkdown() {
     c.recordsIntro,
     mdList([
       ...CASE_STUDIES.map((cs) => mdLink(cs.title, caseStudyPath(cs.slug))),
+      ...c.courseRecords.map((r) => `${mdLink(r.title, r.path)}${r.note ? ` (${r.note})` : ""}`),
       ...c.otherRecords.map((r) => `${r.title} (${r.note})`),
     ]),
     mdHeading(2, "سوالات متداول"),

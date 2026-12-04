@@ -11,6 +11,7 @@ import {
   CASE_STUDY_SECTIONS,
   caseStudyPath,
   caseStudyUrl,
+  coursePath,
   getCaseStudy,
 } from "@/lib/case-studies";
 import { buildBreadcrumbJsonLd, serializeJsonLd } from "@/lib/post-content";
@@ -93,15 +94,18 @@ export default async function CaseStudyPage({ params }: { params: { slug: string
               {c.courses.map((k) => (
                 <li key={k.title} className="rounded-2xl bg-slate-50 p-5 dark:bg-slate-800/60">
                   <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                    {k.slug ? (
-                      <Link href={caseStudyPath(k.slug)} className="text-brand-700 hover:underline dark:text-brand-300">
+                    {k.slug || k.courseSlug ? (
+                      <Link
+                        href={k.slug ? caseStudyPath(k.slug) : coursePath(k.courseSlug as string)}
+                        className="text-brand-700 hover:underline dark:text-brand-300"
+                      >
                         {k.title}
                       </Link>
                     ) : (
                       k.title
                     )}
                   </h3>
-                  <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">برای {k.audience}</p>
+                  {k.audience && <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">برای {k.audience}</p>}
                   {k.facts && <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">{k.facts}</p>}
                 </li>
               ))}
@@ -147,7 +151,7 @@ export default async function CaseStudyPage({ params }: { params: { slug: string
         {course && (
           <p className="mb-10 text-base leading-8 text-slate-600 dark:text-slate-300">
             {CASE_STUDY_COURSE_LINK_LABEL}:{" "}
-            <Link href={`/services/courses/${course.slug}`} className="font-semibold text-brand-700 hover:underline dark:text-brand-300">
+            <Link href={coursePath(course.slug)} className="font-semibold text-brand-700 hover:underline dark:text-brand-300">
               {course.title}
             </Link>
           </p>
