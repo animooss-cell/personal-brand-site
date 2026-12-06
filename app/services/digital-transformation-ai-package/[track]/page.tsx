@@ -6,7 +6,7 @@ import { SITE_URL } from "@/lib/site";
 import { personRef } from "@/lib/schema";
 import { buildBreadcrumbJsonLd, serializeJsonLd } from "@/lib/post-content";
 import { TRAINING_TRACKS } from "@/lib/content/training/package-data";
-import { HUB_PATH, coursesOf, fa, getTrack, industryModule, trackPath, trainingPackage } from "@/lib/content/training/package";
+import { HUB_PATH, coursePath, hasStandalonePage, coursesOf, fa, getTrack, industryModule, trackPath, trainingPackage } from "@/lib/content/training/package";
 
 export const revalidate = 300;
 export const dynamicParams = false;
@@ -153,6 +153,12 @@ export default function TrainingTrackPage({ params }: { params: { track: string 
               ))}
             </ol>
             {c.note && <p className="mt-6 text-base leading-8 text-slate-800 dark:text-slate-200">{c.note}</p>}
+            {hasStandalonePage(c) && (
+              <Link href={coursePath(c)} className="mt-8 ml-6 inline-flex items-center gap-2 text-base font-semibold text-brand-700 underline underline-offset-4 hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 dark:text-brand-300">
+                صفحه‌ی اختصاصی این دوره
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            )}
             <a href={c.pdf} download className="mt-8 inline-flex items-center gap-2 text-base font-semibold text-brand-700 underline underline-offset-4 hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 dark:text-brand-300">
               <Download className="h-4 w-4" aria-hidden="true" />
               دانلود PDF همین دوره

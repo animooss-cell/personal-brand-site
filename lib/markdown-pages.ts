@@ -9,7 +9,7 @@ import { aiGrowthConsultingMarkdown } from "@/lib/content/services/ai-growth-con
 import { aiTrainingAhvazMarkdown } from "@/lib/content/services/ai-training-ahvaz";
 import { aiContentGenerationMarkdown } from "@/lib/content/services/ai-content-generation";
 import { corporateAiTrainingMarkdown } from "@/lib/content/services/corporate-ai-training";
-import { trainingPackageMarkdown, trainingTrackMarkdown } from "@/lib/content/training/package";
+import { trainingCourseMarkdown, trainingPackageMarkdown, trainingTrackMarkdown } from "@/lib/content/training/package";
 import { caseStudiesHubMarkdown, caseStudyMarkdown, getCaseStudy } from "@/lib/case-studies";
 
 import { normalizePath } from "@/lib/markdown-routes";
@@ -29,6 +29,11 @@ export async function markdownForPath(pathname: string): Promise<MarkdownResult>
   if (path === "/") return { markdown: await homeMarkdown() };
   if (path === "/about") return { markdown: aboutMarkdown(await getAboutPageData()) };
 
+  const trainingCourse = path.match(/^\/services\/digital-transformation-ai-package\/([^/]+)\/([^/]+)$/);
+  if (trainingCourse) {
+    const md = trainingCourseMarkdown(trainingCourse[1], trainingCourse[2]);
+    return md ? { markdown: md } : null;
+  }
   const trainingTrack = path.match(/^\/services\/digital-transformation-ai-package\/([^/]+)$/);
   if (trainingTrack) {
     const md = trainingTrackMarkdown(trainingTrack[1]);
