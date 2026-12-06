@@ -21,13 +21,13 @@ export type Theme = {
 const LIGHT_TEXT = {
   heading: "text-[#0A2540] dark:text-white",
   body: "text-[#0A2540]/[0.86] dark:text-white/90",
-  muted: "text-[#0A2540]/[0.72] dark:text-brand-100",
+  muted: "text-[#0A2540]/[0.72] dark:text-white/70",
   accent: "text-[#0F4C81] dark:text-brand-200",
 };
 const DARK_TEXT = {
   heading: "text-white",
   body: "text-white/90",
-  muted: "text-brand-100",
+  muted: "text-white/70",
   accent: "text-brand-200",
 };
 
@@ -46,19 +46,19 @@ const DARK_FOCUS = "focus-visible:outline-white";
 
 export const THEMES: Record<GroundKey, Theme> = {
   canvas: {
-    bg: "bg-white dark:bg-[#0A2540]",
+    bg: "bg-white dark:bg-brand-900",
     ...LIGHT_TEXT,
     primary: LIGHT_PRIMARY,
     secondary: LIGHT_SECONDARY,
-    panel: "bg-brand-50 dark:bg-brand-900",
+    panel: "bg-brand-50 dark:bg-[#0A2540]",
     focus: LIGHT_FOCUS,
   },
   mint: {
-    bg: "bg-brand-50 dark:bg-brand-900",
+    bg: "bg-brand-50 dark:bg-[#0A2540]",
     ...LIGHT_TEXT,
     primary: LIGHT_PRIMARY,
     secondary: MINT_SECONDARY,
-    panel: "bg-white dark:bg-[#0A2540]",
+    panel: "bg-white dark:bg-brand-900",
     focus: LIGHT_FOCUS,
   },
   ink: {
@@ -85,14 +85,17 @@ export const THEMES: Record<GroundKey, Theme> = {
     panel: "bg-brand-900",
     focus: DARK_FOCUS,
   },
+  // مسیر تیم‌های پروژه در حالت تاریک هم روشن می‌ماند تا هویتش با بقیه‌ی مسیرها یکی نشود
   mintTrack: {
-    bg: "bg-brand-50 dark:bg-brand-900",
-    ...LIGHT_TEXT,
-    heading: "text-[#0F4C81] dark:text-white",
-    primary: LIGHT_PRIMARY,
-    secondary: MINT_SECONDARY,
-    panel: "bg-white dark:bg-[#0A2540]",
-    focus: LIGHT_FOCUS,
+    bg: "bg-brand-50",
+    heading: "text-[#0F4C81]",
+    body: "text-[#0A2540]/[0.86]",
+    muted: "text-[#0A2540]/[0.72]",
+    accent: "text-[#0F4C81]",
+    primary: `${BTN} border-transparent bg-[#0F4C81] text-white`,
+    secondary: `${BTN} border-[#0F4C81] bg-white text-[#0F4C81]`,
+    panel: "bg-white",
+    focus: "focus-visible:outline-[#0F4C81]",
   },
 };
 

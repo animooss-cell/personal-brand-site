@@ -26,6 +26,9 @@ export function generateMetadata({ params }: Params): Metadata {
 
 const SECTION = "px-4 py-20 md:px-8 md:py-28 lg:py-32";
 const H2 = "[text-wrap:balance] text-3xl font-black leading-tight tracking-tight md:text-5xl";
+// دکمه‌ی دوخطی دوره‌ی قبل و بعد (برچسب و عنوان دوره)
+const NAV_BUTTON =
+  "flex min-h-12 cursor-pointer flex-col items-start rounded-3xl px-6 py-4 text-right transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 motion-reduce:transform-none";
 
 export default function TrainingCoursePage({ params }: Params) {
   const c = getStandaloneCourse(params.track, params.course);
@@ -76,12 +79,12 @@ export default function TrainingCoursePage({ params }: Params) {
       {/* هیرو به رنگ هویت مسیر؛ تیتر تمام‌عرض، و زیر آن متن کنار تصویر شاخص دوره */}
       <section className={`${hero.bg} overflow-x-clip px-4 pb-20 pt-16 md:px-8 md:pb-28 md:pt-20`}>
         <div className="mx-auto max-w-6xl">
-          <h1 className={`fade-in-up [text-wrap:balance] text-[22px] font-black leading-[1.35] tracking-tight sm:text-4xl md:text-5xl lg:text-[64px] lg:leading-[1.12] xl:text-[72px] ${hero.heading}`}>
+          <h1 className={`fade-in-up [text-wrap:balance] text-[22px] font-black leading-[1.35] tracking-tight min-[380px]:text-2xl sm:text-4xl md:text-5xl lg:text-[64px] lg:leading-[1.12] xl:text-[72px] ${hero.heading}`}>
             {c.title}
           </h1>
           <div className="mt-10 grid items-center gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
             <div className="fade-in-up">
-              {k && <p className={`text-xl font-bold leading-9 md:text-2xl md:leading-10 ${hero.accent}`}>{k.tagline}</p>}
+              {k && <p className={`text-base font-semibold leading-8 md:text-2xl md:font-bold md:leading-10 ${hero.accent}`}>{k.tagline}</p>}
               {k && <p className={`mt-6 max-w-2xl text-base leading-8 md:text-lg md:leading-9 ${hero.body}`}>{k.summary}</p>}
               <div className="mt-10 flex flex-wrap gap-4">
                 <Link href="/contact" className={button(hero, "primary")}>
@@ -98,6 +101,7 @@ export default function TrainingCoursePage({ params }: Params) {
               course={c}
               trackSlug={t.slug}
               inverse
+              bare
               priority
               className="fade-in-up -mx-4 md:-mx-8 lg:mx-0 lg:ml-[calc(max(2rem,(100vw-72rem)/2)*-1)]"
             />
@@ -106,16 +110,16 @@ export default function TrainingCoursePage({ params }: Params) {
       </section>
 
       {/* مشخصات دوره */}
-      <section aria-labelledby="course-facts" className={`${mint.bg} px-4 py-14 md:px-8 md:py-16`}>
+      <section aria-labelledby="course-facts" className={`${canvas.bg} px-4 py-14 md:px-8 md:py-16`}>
         <div className="mx-auto max-w-6xl">
-          <h2 id="course-facts" className={`text-2xl font-black md:text-3xl ${mint.heading}`}>
+          <h2 id="course-facts" className={`text-2xl font-black md:text-3xl ${canvas.heading}`}>
             {S.facts}
           </h2>
           <dl className="mt-8 grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
             {facts.map((f) => (
               <div key={f.label}>
-                <dt className={`text-base ${mint.muted}`}>{f.label}</dt>
-                <dd className={`mt-1 text-xl font-black leading-8 md:text-2xl md:leading-9 ${mint.heading}`}>{f.value}</dd>
+                <dt className={`text-base ${canvas.muted}`}>{f.label}</dt>
+                <dd className={`mt-1 text-xl font-black leading-8 md:text-2xl md:leading-9 ${canvas.heading}`}>{f.value}</dd>
               </div>
             ))}
           </dl>
@@ -124,13 +128,13 @@ export default function TrainingCoursePage({ params }: Params) {
 
       {/* نتیجه برای کار شما، و مخاطب و پیش‌نیاز */}
       {k && (
-        <section className={`${canvas.bg} ${SECTION}`}>
+        <section className={`${mint.bg} ${SECTION}`}>
           <div className="mx-auto grid max-w-6xl gap-16 lg:grid-cols-[1.2fr_1fr] lg:gap-20">
             <div className="fade-in-up">
-              <h2 className={`${H2} ${canvas.heading}`}>{S.benefits}</h2>
+              <h2 className={`${H2} ${mint.heading}`}>{S.benefits}</h2>
               <ul className="mt-10 space-y-6">
                 {k.benefits.map((b) => (
-                  <li key={b} className={`flex gap-4 text-lg font-bold leading-8 md:text-xl md:leading-9 ${canvas.heading}`}>
+                  <li key={b} className={`flex gap-4 text-lg font-bold leading-8 md:text-xl md:leading-9 ${mint.heading}`}>
                     <span className="mt-3 h-3 w-3 shrink-0 rounded-full bg-[#00C389]" aria-hidden="true" />
                     {b}
                   </li>
@@ -138,15 +142,15 @@ export default function TrainingCoursePage({ params }: Params) {
               </ul>
             </div>
             <div className="fade-in-up">
-              <h2 className={`${H2} ${canvas.heading}`}>{S.audience}</h2>
-              <p className={`mt-10 text-lg leading-9 ${canvas.body}`}>{k.forWho}</p>
+              <h2 className={`${H2} ${mint.heading}`}>{S.audience}</h2>
+              <p className={`mt-10 text-lg leading-9 ${mint.body}`}>{k.forWho}</p>
               <dl className="mt-8 space-y-6 text-base leading-8 md:text-lg md:leading-9">
                 <div>
-                  <dt className={`font-bold ${canvas.heading}`}>{S.audienceLabel}</dt>
+                  <dt className={`font-bold ${mint.heading}`}>{S.audienceLabel}</dt>
                   <dd className={canvas.body}>{c.audience}</dd>
                 </div>
                 <div>
-                  <dt className={`font-bold ${canvas.heading}`}>{S.prereqLabel}</dt>
+                  <dt className={`font-bold ${mint.heading}`}>{S.prereqLabel}</dt>
                   <dd className={canvas.body}>{c.prereq}</dd>
                 </div>
               </dl>
@@ -156,12 +160,13 @@ export default function TrainingCoursePage({ params }: Params) {
       )}
 
       {/* در پایان دوره چه دارید */}
-      <section className={`${mint.bg} ${SECTION}`}>
+      <section className={`${canvas.bg} ${SECTION}`}>
         <div className="mx-auto max-w-6xl">
-          <h2 className={`${H2} ${mint.heading}`}>{S.outputs}</h2>
-          <ul className="mt-12 grid gap-6 md:grid-cols-3">
+          <h2 className={`${H2} ${canvas.heading}`}>{S.outputs}</h2>
+          <ul className="mt-12 grid gap-x-12 gap-y-8 md:grid-cols-3">
             {c.outputs.map((o) => (
-              <li key={o} className={`fade-in-up rounded-3xl p-7 text-lg font-bold leading-8 ${mint.panel} ${mint.heading}`}>
+              <li key={o} className={`fade-in-up flex gap-4 text-lg font-bold leading-8 md:text-xl md:leading-9 ${canvas.heading}`}>
+                <span className="mt-3 h-3 w-3 shrink-0 rounded-full bg-[#00C389]" aria-hidden="true" />
                 {o}
               </li>
             ))}
@@ -170,36 +175,36 @@ export default function TrainingCoursePage({ params }: Params) {
       </section>
 
       {/* سرفصل جلسه‌به‌جلسه: هر جلسه یک ردیف باز، تمرین همان جلسه در پنل کنارش */}
-      <section className={`${canvas.bg} ${SECTION}`}>
+      <section className={`${mint.bg} ${SECTION}`}>
         <div className="mx-auto max-w-6xl">
-          <h2 className={`${H2} ${canvas.heading}`}>{S.sessions}</h2>
+          <h2 className={`${H2} ${mint.heading}`}>{S.sessions}</h2>
           <ol className="mt-14 space-y-16">
             {c.sessions.map((s, i) => (
               <li key={s.title} className="fade-in-up grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:gap-14">
                 <div>
-                  <h3 className={`[text-wrap:balance] text-2xl font-black leading-snug md:text-3xl ${canvas.heading}`}>
+                  <h3 className={`[text-wrap:balance] text-2xl font-black leading-snug md:text-3xl ${mint.heading}`}>
                     {S.session(fa(i + 1))}: {s.title}
                   </h3>
-                  <ul className={`mt-6 list-disc space-y-2 pr-6 text-base leading-8 marker:text-[#00C389] md:text-lg md:leading-9 ${canvas.body}`}>
+                  <ul className={`mt-6 list-disc space-y-2 pr-6 text-base leading-8 marker:text-[#00C389] md:text-lg md:leading-9 ${mint.body}`}>
                     {s.topics.map((tp) => (
                       <li key={tp}>{tp}</li>
                     ))}
                   </ul>
                 </div>
-                <div className={`self-start rounded-3xl p-7 md:p-8 ${canvas.panel}`}>
-                  <p className={`text-lg font-black ${canvas.accent}`}>{S.exercise}</p>
-                  <p className={`mt-3 text-base leading-8 md:text-lg md:leading-9 ${canvas.heading}`}>{s.activity}</p>
+                <div className={`self-start rounded-3xl p-7 md:p-8 ${mint.panel}`}>
+                  <p className={`text-lg font-black ${mint.accent}`}>{S.exercise}</p>
+                  <p className={`mt-3 text-base leading-8 md:text-lg md:leading-9 ${mint.heading}`}>{s.activity}</p>
                 </div>
               </li>
             ))}
           </ol>
-          {c.note && <p className={`mt-14 max-w-3xl text-base leading-8 md:text-lg md:leading-9 ${canvas.muted}`}>{c.note}</p>}
+          {c.note && <p className={`mt-14 max-w-3xl text-base leading-8 md:text-lg md:leading-9 ${mint.muted}`}>{c.note}</p>}
           <div className="mt-12 flex flex-wrap gap-4">
-            <Link href="/contact" className={button(canvas, "primary")}>
+            <Link href="/contact" className={button(mint, "primary")}>
               {B.requestCourse}
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             </Link>
-            <a href={c.pdf} download className={button(canvas, "secondary")}>
+            <a href={c.pdf} download className={button(mint, "secondary")}>
               <Download className="h-4 w-4" aria-hidden="true" />
               {B.downloadPdf}
             </a>
@@ -207,28 +212,34 @@ export default function TrainingCoursePage({ params }: Params) {
         </div>
       </section>
 
-      {/* دوره‌های دیگر همین مسیر */}
-      <nav aria-label={S.nav} className={`${mint.bg} px-4 py-16 md:px-8 md:py-20`}>
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-          <div className="flex flex-wrap gap-4">
+      {/* دوره‌های دیگر همین مسیر: دوره‌ی قبل و بعد با عنوان‌شان، و بازگشت به مسیر و بسته */}
+      <nav aria-label={S.nav} className={`${canvas.bg} px-4 py-16 md:px-8 md:py-20`}>
+        <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1fr_auto] lg:items-center">
+          <div className="grid gap-4 sm:grid-cols-2">
             {prev && (
-              <Link href={coursePath(prev)} className={button(mint, "secondary")} aria-label={`${B.prevCourse}: ${prev.title}`}>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                {B.prevCourse}
+              <Link href={coursePath(prev)} className={`${NAV_BUTTON} ${canvas.secondary} ${canvas.focus}`} aria-label={`${B.prevCourse}: ${prev.title}`}>
+                <span className="flex items-center gap-2 text-base font-bold">
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  {B.prevCourse}
+                </span>
+                <span className="mt-1 text-base font-normal leading-7">{prev.title}</span>
               </Link>
             )}
             {next && (
-              <Link href={coursePath(next)} className={button(mint, "secondary")} aria-label={`${B.nextCourse}: ${next.title}`}>
-                {B.nextCourse}
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <Link href={coursePath(next)} className={`${NAV_BUTTON} ${canvas.secondary} ${canvas.focus} ${prev ? "" : "sm:col-start-2"}`} aria-label={`${B.nextCourse}: ${next.title}`}>
+                <span className="flex items-center gap-2 text-base font-bold">
+                  {B.nextCourse}
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <span className="mt-1 text-base font-normal leading-7">{next.title}</span>
               </Link>
             )}
           </div>
-          <div className="flex flex-wrap gap-4">
-            <Link href={trackPath(t)} className={button(mint, "secondary")}>
+          <div className="flex flex-wrap gap-4 lg:justify-end">
+            <Link href={trackPath(t)} className={button(canvas, "primary")}>
               {B.trackCourses(t.name)}
             </Link>
-            <Link href={HUB_PATH} className={button(mint, "secondary")}>
+            <Link href={HUB_PATH} className={button(canvas, "secondary")}>
               {B.packageHub}
             </Link>
           </div>

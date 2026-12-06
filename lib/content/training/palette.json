@@ -16,14 +16,14 @@
     "canvas": {
       "label": "زمینه‌ی روشن (سفید)",
       "bg": "white",
-      "darkBg": "ink",
+      "darkBg": "green900",
       "tone": "light",
       "darkTone": "dark"
     },
     "mint": {
       "label": "زمینه‌ی نعنایی",
       "bg": "green50",
-      "darkBg": "green900",
+      "darkBg": "ink",
       "tone": "light",
       "darkTone": "dark"
     },
@@ -49,11 +49,11 @@
       "darkTone": "dark"
     },
     "mintTrack": {
-      "label": "نعنایی با متن آبی (مسیر تیم‌های پروژه)",
+      "label": "نعنایی با تیتر آبی (مسیر تیم‌های پروژه، در حالت تاریک هم روشن می‌ماند)",
       "bg": "green50",
-      "darkBg": "green900",
+      "darkBg": "green50",
       "tone": "light",
-      "darkTone": "dark"
+      "darkTone": "light"
     }
   },
   "text": {
@@ -85,8 +85,8 @@
         "alpha": 0.9
       },
       "muted": {
-        "color": "green100",
-        "alpha": 1
+        "color": "white",
+        "alpha": 0.7
       },
       "accent": {
         "color": "green200",
