@@ -219,7 +219,7 @@ export default function NavbarClient({ blogCategories }: { blogCategories: BlogC
           />
         </Link>
 
-        {/* ردیف کامل لینک‌ها حدود ۱۱۰۰px جا می‌خواهد؛ زیر ۱۱۲۰px (تبلت) دکمه‌ی منو جای آن را می‌گیرد. */}
+        {/* ردیف کامل لینک‌ها حدود ۱۱۰۰px جا می‌خواهد؛ زیر ۱۲۰۰px (تبلت) دکمه‌ی منو جای آن را می‌گیرد. */}
         <ul className="hidden items-center gap-8 min-[1200px]:flex">
           <li>
             <Link
@@ -247,7 +247,7 @@ export default function NavbarClient({ blogCategories }: { blogCategories: BlogC
           </li>
           <li>
             <Link
-              href="/services/ai-training-ahvaz"
+              href="/services/courses"
               className="text-sm font-medium text-slate-700 transition-colors duration-200 hover:text-brand-600 dark:text-slate-300 dark:hover:text-brand-400"
             >
               دوره‌ها
@@ -356,7 +356,7 @@ export default function NavbarClient({ blogCategories }: { blogCategories: BlogC
             </li>
             <li>
               <Link
-                href="/services/ai-training-ahvaz"
+                href="/services/courses"
                 onClick={() => setOpen(false)}
                 className="block rounded-lg px-3 py-2 text-base font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700 dark:text-slate-300 dark:hover:bg-brand-900/30 dark:hover:text-brand-300"
               >
