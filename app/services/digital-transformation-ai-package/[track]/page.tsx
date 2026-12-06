@@ -5,7 +5,10 @@ import { ArrowLeft, ArrowRight, Download } from "lucide-react";
 import { SITE_URL } from "@/lib/site";
 import { personRef } from "@/lib/schema";
 import { buildBreadcrumbJsonLd, serializeJsonLd } from "@/lib/post-content";
-import { TRAINING_TRACKS } from "@/lib/content/training/package-data";
+import { TRAINING_FULL_PDF, TRAINING_TRACKS } from "@/lib/content/training/package-data";
+import TrainingHero from "@/components/training/TrainingHero";
+import { TRACK_ART } from "@/components/training/TrainingArt";
+import { BAND_X, DARK_LINK, FACT_COLS, Facts, H2, HeroStats, INK_BG, LEAD, LIGHT_BG, LIGHT_LINK, PRIMARY_BUTTON } from "@/components/training/ui";
 import { HUB_PATH, coursePath, hasStandalonePage, coursesOf, fa, getTrack, industryModule, trackPath, trainingPackage } from "@/lib/content/training/package";
 
 export const revalidate = 300;
@@ -17,9 +20,6 @@ export function generateMetadata({ params }: { params: { track: string } }): Met
   const description = `${t.goal} ${fa(t.courseIds.length)} دوره، مجموعاً ${fa(t.totalHours)} ساعت، با سرفصل جلسه‌به‌جلسه و PDF.`;
   return { title, description, alternates: { canonical: trackPath(t) }, openGraph: { title, description, url: trackPath(t) } };
 }
-
-const ctaClass =
-  "inline-flex cursor-pointer items-center gap-2 rounded-full bg-cta px-7 py-3.5 text-base font-semibold text-cta-fg transition-colors duration-200 hover:bg-cta-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
 export default function TrainingTrackPage({ params }: { params: { track: string } }) {
   const t = getTrack(params.track);
@@ -62,134 +62,201 @@ export default function TrainingTrackPage({ params }: { params: { track: string 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(listJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }} />
 
-      <section className="bg-brand-700 px-4 py-14 md:px-8 md:py-20">
-        <div className="fade-in-up mx-auto max-w-6xl">
-          <h1 className="max-w-4xl text-3xl font-extrabold leading-tight text-white sm:text-4xl md:text-6xl md:leading-tight">
-            دوره‌های هوش مصنوعی برای {t.name}
-          </h1>
-          <p className="mt-6 max-w-3xl text-lg leading-8 text-white md:text-xl md:leading-9">{t.goal}</p>
-          <p className="mt-6 text-lg text-white">
-            <span className="text-4xl font-extrabold">{fa(t.totalHours)}</span> ساعت در {fa(t.courseIds.length)} دوره
-          </p>
+      <TrainingHero
+        title={<>دوره‌های هوش مصنوعی برای {t.name}</>}
+        long={`دوره‌های هوش مصنوعی برای ${t.name}`.length > 36}
+        lead={t.goal}
+        art={TRACK_ART[t.slug] ?? "package"}
+        stats={
+          <HeroStats
+            items={[
+              { value: fa(t.totalHours), label: "ساعت" },
+              { value: fa(t.courseIds.length), label: "دوره" },
+            ]}
+          />
+        }
+        actions={
+          <>
+            <Link href="/contact" className={PRIMARY_BUTTON}>
+              {trainingPackage.cta.button}
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <a href="#downloads" className={LIGHT_LINK}>
+              <Download className="h-4 w-4" aria-hidden="true" />
+              دانلود سرفصل‌ها (PDF)
+            </a>
+          </>
+        }
+      />
+
+      {/* فهرست دوره‌های مسیر: ساعت و عنوان روی یک خط، از همان لبه‌ی جدول‌های مشخصات */}
+      <section className={`${BAND_X} py-24 md:py-32`}>
+        <div className="mx-auto max-w-6xl">
+          <Link href={HUB_PATH} className={DARK_LINK}>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            همه‌ی مسیرهای {trainingPackage.name}
+          </Link>
+          <h2 className={`mt-10 text-slate-900 dark:text-white ${H2}`}>فهرست دوره‌ها</h2>
+          <ol className="fade-in-up mt-12 max-w-4xl space-y-5 text-lg leading-8 md:text-xl md:leading-9">
+            {courses.map((c) => (
+              <li key={c.id} className={FACT_COLS}>
+                <span className="text-slate-800 dark:text-slate-200">{fa(c.hours)} ساعت</span>
+                <a
+                  href={`#course-${c.id}`}
+                  className="font-bold text-slate-900 underline decoration-1 underline-offset-8 hover:decoration-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 dark:text-white"
+                >
+                  {c.title}
+                </a>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-12 md:px-8 md:py-16">
-        <div><Link href={HUB_PATH} className="mb-8 inline-flex items-center gap-2 text-base font-semibold text-brand-700 underline underline-offset-4 hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 dark:text-brand-300">
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          همه‌ی مسیرهای {trainingPackage.name}
-        </Link></div>
-        <h2 className="mb-6 text-2xl font-extrabold text-slate-900 dark:text-white md:text-3xl">فهرست دوره‌ها</h2>
-        <ol className="grid gap-3 md:grid-cols-2">
-          {courses.map((c) => (
-            <li key={c.id}>
-              <a href={`#course-${c.id}`} className="flex items-baseline justify-between gap-4 rounded-2xl bg-brand-50 px-5 py-4 text-base font-semibold leading-7 text-slate-900 hover:bg-brand-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700">
-                <span>{c.title}</span>
-                <span className="shrink-0 font-normal">{fa(c.hours)} ساعت</span>
-              </a>
-            </li>
-          ))}
-        </ol>
-      </section>
+      {courses.map((c, i) => {
+        const tint = i % 2 === 0;
+        return (
+          <section
+            key={c.id}
+            id={`course-${c.id}`}
+            className={`scroll-mt-24 ${BAND_X} py-24 md:py-32 ${tint ? "bg-brand-50 dark:bg-slate-900" : LIGHT_BG}`}
+          >
+            <div className="mx-auto max-w-6xl">
+              <h2 className="fade-in-up max-w-4xl [text-wrap:balance] text-xl font-black leading-tight tracking-tight text-slate-900 dark:text-white sm:text-3xl md:text-5xl md:leading-tight">
+                {c.title}
+              </h2>
+              <p className="mt-6 text-lg text-slate-900 dark:text-white">
+                <span className="text-[40px] font-black leading-none text-brand-700 dark:text-brand-300">{fa(c.hours)}</span> ساعت
+                {c.delivered && <span className="mr-4 font-semibold text-brand-700 dark:text-brand-300">برگزار شده است</span>}
+              </p>
 
-      {courses.map((c, i) => (
-        <section
-          key={c.id}
-          id={`course-${c.id}`}
-          className={`scroll-mt-24 px-4 py-14 md:px-8 md:py-20 ${i % 2 === 0 ? "bg-white dark:bg-slate-950" : "bg-brand-50 dark:bg-slate-900"}`}
-        >
-          <div className="mx-auto max-w-6xl">
-            <h2 className="max-w-4xl text-2xl font-extrabold leading-tight text-slate-900 dark:text-white sm:text-3xl md:text-4xl md:leading-tight">{c.title}</h2>
-            <p className="mt-4 text-lg text-slate-900 dark:text-white">
-              <span className="text-4xl font-extrabold text-brand-700 dark:text-brand-300">{fa(c.hours)}</span> ساعت
-              {c.delivered && <span className="mr-4 font-semibold text-brand-700 dark:text-brand-300">برگزار شده است</span>}
-            </p>
-            <p className="mt-5 max-w-3xl text-base leading-8 text-slate-800 dark:text-slate-200 md:text-lg md:leading-9">{c.goal}</p>
+              <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
+                <div className="fade-in-up">
+                  <p className="text-base leading-8 text-slate-800 dark:text-slate-200 md:text-lg md:leading-9">{c.goal}</p>
+                  <div className="mt-8">
+                    <Facts
+                      items={[
+                        { label: "مخاطب", value: c.audience },
+                        { label: "پیش‌نیاز", value: c.prereq },
+                      ]}
+                    />
+                  </div>
+                  <h3 className="mt-12 text-2xl font-black text-slate-900 dark:text-white">در پایان دوره چه دارید</h3>
+                  <ul className="mt-4 list-disc space-y-2 pr-6 text-base leading-8 text-slate-800 dark:text-slate-200 md:text-lg md:leading-9">
+                    {c.outputs.map((o) => (
+                      <li key={o}>{o}</li>
+                    ))}
+                  </ul>
+                  <div className="mt-10 flex flex-wrap gap-x-8">
+                    {hasStandalonePage(c) && (
+                      <Link href={coursePath(c)} className={DARK_LINK}>
+                        صفحه‌ی اختصاصی این دوره
+                        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                      </Link>
+                    )}
+                    <a href={c.pdf} download className={DARK_LINK}>
+                      <Download className="h-4 w-4" aria-hidden="true" />
+                      دانلود PDF همین دوره
+                    </a>
+                  </div>
+                </div>
 
-            <dl className="mt-8 grid gap-6 md:grid-cols-2">
-              <div>
-                <dt className="text-lg font-bold text-slate-900 dark:text-white">مخاطب</dt>
-                <dd className="mt-1 text-base leading-8 text-slate-800 dark:text-slate-200">{c.audience}</dd>
+                <div className="fade-in-up">
+                  <h3 className="text-2xl font-black text-slate-900 dark:text-white">سرفصل جلسه‌به‌جلسه</h3>
+                  <ol className="mt-6 space-y-4">
+                    {c.sessions.map((s) => (
+                      <li key={s.title}>
+                        <details className={`group rounded-3xl ${tint ? "bg-white dark:bg-slate-800" : "bg-brand-50 dark:bg-slate-800"}`} open>
+                          <summary className="cursor-pointer list-none rounded-3xl px-6 py-5 text-lg font-bold text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 dark:text-white md:text-xl [&::-webkit-details-marker]:hidden">
+                            {s.title}
+                          </summary>
+                          <div className="px-6 pb-6">
+                            <ul className="list-disc space-y-1 pr-6 text-base leading-8 text-slate-800 dark:text-slate-200">
+                              {s.topics.map((tp) => (
+                                <li key={tp}>{tp}</li>
+                              ))}
+                            </ul>
+                            <p className="mt-4 text-base leading-8 text-slate-900 dark:text-white">
+                              <span className="font-bold">تمرین: </span>
+                              {s.activity}
+                            </p>
+                          </div>
+                        </details>
+                      </li>
+                    ))}
+                  </ol>
+                  {c.note && <p className="mt-6 text-base leading-8 text-slate-800 dark:text-slate-200">{c.note}</p>}
+                </div>
               </div>
-              <div>
-                <dt className="text-lg font-bold text-slate-900 dark:text-white">پیش‌نیاز</dt>
-                <dd className="mt-1 text-base leading-8 text-slate-800 dark:text-slate-200">{c.prereq}</dd>
-              </div>
-            </dl>
-
-            <h3 className="mt-10 text-xl font-bold text-slate-900 dark:text-white">در پایان دوره چه دارید</h3>
-            <ul className="mt-3 list-disc space-y-1 pr-6 text-base leading-8 text-slate-800 dark:text-slate-200">
-              {c.outputs.map((o) => (
-                <li key={o}>{o}</li>
-              ))}
-            </ul>
-
-            <h3 className="mt-10 text-xl font-bold text-slate-900 dark:text-white">سرفصل جلسه‌به‌جلسه</h3>
-            <ol className="mt-4 space-y-3">
-              {c.sessions.map((s) => (
-                <li key={s.title}>
-                  <details className={`group rounded-2xl ${i % 2 === 0 ? "bg-brand-50 dark:bg-slate-800" : "bg-white dark:bg-slate-800"}`} open>
-                    <summary className="cursor-pointer list-none rounded-2xl px-5 py-4 text-lg font-bold text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 dark:text-white [&::-webkit-details-marker]:hidden">
-                      {s.title}
-                    </summary>
-                    <div className="px-5 pb-5">
-                      <ul className="list-disc space-y-1 pr-6 text-base leading-8 text-slate-800 dark:text-slate-200">
-                        {s.topics.map((tp) => (
-                          <li key={tp}>{tp}</li>
-                        ))}
-                      </ul>
-                      <p className="mt-4 text-base leading-8 text-slate-900 dark:text-white">
-                        <span className="font-bold">تمرین: </span>
-                        {s.activity}
-                      </p>
-                    </div>
-                  </details>
-                </li>
-              ))}
-            </ol>
-            {c.note && <p className="mt-6 text-base leading-8 text-slate-800 dark:text-slate-200">{c.note}</p>}
-            {hasStandalonePage(c) && (
-              <Link href={coursePath(c)} className="mt-8 ml-6 inline-flex items-center gap-2 text-base font-semibold text-brand-700 underline underline-offset-4 hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 dark:text-brand-300">
-                صفحه‌ی اختصاصی این دوره
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            )}
-            <a href={c.pdf} download className="mt-8 inline-flex items-center gap-2 text-base font-semibold text-brand-700 underline underline-offset-4 hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 dark:text-brand-300">
-              <Download className="h-4 w-4" aria-hidden="true" />
-              دانلود PDF همین دوره
-            </a>
-          </div>
-        </section>
-      ))}
+            </div>
+          </section>
+        );
+      })}
 
       {mod && t.id === 3 && (
-        <section className="mx-auto max-w-6xl px-4 py-14 md:px-8">
-          <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white md:text-3xl">ماژول اختیاری برای صنعت</h2>
-          <p className="mt-3 max-w-3xl text-base leading-8 text-slate-800 dark:text-slate-200">
-            {mod.title}؛ {fa(mod.hours)} ساعت، قابل افزودن به هر دوره.{" "}
-            <a href={mod.pdf} download className="font-semibold text-brand-700 underline underline-offset-4 hover:no-underline dark:text-brand-300">
-              سرفصل ماژول (PDF)
-            </a>
-          </p>
+        <section className={`${BAND_X} py-24 md:py-32`}>
+          <div className="mx-auto max-w-6xl">
+            <h2 className={`text-slate-900 dark:text-white ${H2}`}>ماژول اختیاری برای صنعت</h2>
+            <p className={`mt-6 max-w-3xl text-slate-800 dark:text-slate-200 ${LEAD}`}>
+              {mod.title}؛ {fa(mod.hours)} ساعت، قابل افزودن به هر دوره.{" "}
+              <a href={mod.pdf} download className="font-bold text-brand-700 underline decoration-2 underline-offset-8 hover:no-underline dark:text-brand-300">
+                سرفصل ماژول (PDF)
+              </a>
+            </p>
+          </div>
         </section>
       )}
 
-      <section className="px-4 py-14 md:px-8 md:py-20">
-        <div className="mx-auto grid max-w-6xl gap-8 rounded-3xl bg-brand-dark px-6 py-14 md:grid-cols-[1.4fr_1fr] md:items-center md:px-12">
+      {/* دانلود سرفصل‌ها: PDF هر دوره و سرفصل کامل بسته */}
+      <section id="downloads" className={`scroll-mt-24 bg-brand-700 ${BAND_X} py-24 md:py-32`}>
+        <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[1fr_1.2fr] lg:items-start lg:gap-16">
           <div>
-            <h2 className="text-3xl font-extrabold text-white md:text-4xl">این مسیر را برای تیم خودتان می‌خواهید؟</h2>
-            <p className="mt-4 text-lg leading-8 text-white">
+            <h2 className={`text-white ${H2}`}>دانلود سرفصل‌ها (PDF)</h2>
+            <a
+              href={TRAINING_FULL_PDF}
+              download
+              className="mt-10 inline-flex min-h-12 w-fit cursor-pointer items-center gap-2 rounded-full bg-white px-7 py-3 text-base font-bold text-[#0A2540] transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transform-none"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              دانلود سرفصل کامل (PDF)
+            </a>
+          </div>
+          <ul className="space-y-5 text-lg leading-8">
+            {courses.map((c) => (
+              <li key={c.id}>
+                <a
+                  href={c.pdf}
+                  download
+                  className="inline-flex items-start gap-3 font-bold text-white underline decoration-1 underline-offset-8 hover:decoration-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  <Download className="mt-2 h-4 w-4 shrink-0" aria-hidden="true" />
+                  {c.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className={`${INK_BG} ${BAND_X} py-24 md:py-32`}>
+        <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1.4fr_1fr] lg:items-center">
+          <div>
+            <h2 className={`text-white ${H2}`}>این مسیر را برای تیم خودتان می‌خواهید؟</h2>
+            <p className={`mt-6 text-slate-200 ${LEAD}`}>
               تعداد شرکت‌کنندگان و هدف‌تان را بگویید تا ترکیب دوره‌ها را مشخص کنیم.
               {next && (
                 <>
                   {" "}
-                  مسیر بعدی: <Link href={trackPath(next)} className="font-semibold underline underline-offset-4 hover:no-underline">{next.name}</Link>
+                  مسیر بعدی:{" "}
+                  <Link href={trackPath(next)} className="font-bold text-white underline decoration-2 underline-offset-8 hover:decoration-brand-300">
+                    {next.name}
+                  </Link>
                 </>
               )}
             </p>
           </div>
-          <div className="flex flex-wrap gap-4 md:justify-end">
-            <Link href="/contact" className={ctaClass}>
+          <div className="flex lg:justify-end">
+            <Link href="/contact" className={PRIMARY_BUTTON}>
               {trainingPackage.cta.button}
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             </Link>
