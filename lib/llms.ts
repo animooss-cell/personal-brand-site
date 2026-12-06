@@ -19,6 +19,7 @@ import { aiContentGeneration, aiContentGenerationMarkdown } from "@/lib/content/
 import { corporateAiTraining, corporateAiTrainingMarkdown } from "@/lib/content/services/corporate-ai-training";
 import { HUB_PATH as TRAINING_HUB_PATH, trainingPackage, trainingPackageMarkdown } from "@/lib/content/training/package";
 import { aboutMarkdown, getAboutPageData } from "@/lib/about";
+import { COURSES_CATALOG_PATH, coursesCatalog, coursesCatalogMarkdown } from "@/lib/content/courses-catalog";
 import { getCourseBySlug, getPublishedCourses } from "@/lib/data";
 
 // /llms.txt و /llms-full.txt از همین فایل ساخته می‌شوند؛ جمله‌ی معرفی، خدمات و پروفایل‌ها از همان منابع صفحه‌ها می‌آیند.
@@ -36,6 +37,7 @@ const SERVICES = [
     path: corporateAiTraining.path,
   },
   { fa: trainingPackage.name, en: "Digital Transformation and AI Training Package (14 courses by role)", path: TRAINING_HUB_PATH },
+  { fa: coursesCatalog.name, en: "AI course catalogue (ready-made courses and the role-based organizational package)", path: COURSES_CATALOG_PATH },
 ];
 
 const RECORD_FA = [
@@ -138,6 +140,7 @@ export async function buildLlmsFullTxt() {
     { path: aiContentGeneration.path, md: aiContentGenerationMarkdown() },
     { path: corporateAiTraining.path, md: corporateAiTrainingMarkdown() },
     { path: TRAINING_HUB_PATH, md: trainingPackageMarkdown() },
+    { path: COURSES_CATALOG_PATH, md: coursesCatalogMarkdown(courses) },
     { path: "/case-studies", md: caseStudiesHubMarkdown() },
     ...(await Promise.all(
       CASE_STUDIES.map(async (c) => ({

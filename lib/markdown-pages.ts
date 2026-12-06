@@ -10,6 +10,7 @@ import { aiTrainingAhvazMarkdown } from "@/lib/content/services/ai-training-ahva
 import { aiContentGenerationMarkdown } from "@/lib/content/services/ai-content-generation";
 import { corporateAiTrainingMarkdown } from "@/lib/content/services/corporate-ai-training";
 import { trainingCourseMarkdown, trainingPackageMarkdown, trainingTrackMarkdown } from "@/lib/content/training/package";
+import { coursesCatalogMarkdown } from "@/lib/content/courses-catalog";
 import { caseStudiesHubMarkdown, caseStudyMarkdown, getCaseStudy } from "@/lib/case-studies";
 
 import { normalizePath } from "@/lib/markdown-routes";
@@ -42,6 +43,7 @@ export async function markdownForPath(pathname: string): Promise<MarkdownResult>
 
   const service = path.match(/^\/services\/([^/]+)$/);
   if (service) {
+    if (service[1] === "courses") return { markdown: coursesCatalogMarkdown(await getPublishedCourses()) };
     if (service[1] === "ai-training-ahvaz") return { markdown: aiTrainingAhvazMarkdown(await getPublishedCourses()) };
     const build = SERVICE_MARKDOWN[service[1]];
     return build ? { markdown: build() } : null;
