@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, Download } from "lucide-react";
+import { ArrowLeft, ArrowRight, Download, Plus } from "lucide-react";
 import { SITE_URL } from "@/lib/site";
 import { personRef } from "@/lib/schema";
 import { buildBreadcrumbJsonLd, serializeJsonLd } from "@/lib/post-content";
@@ -103,7 +103,7 @@ export default function TrainingTrackPage({ params }: { params: { track: string 
                 <span className="text-slate-800 dark:text-slate-200">{fa(c.hours)} ساعت</span>
                 <a
                   href={`#course-${c.id}`}
-                  className="font-bold text-slate-900 underline decoration-1 underline-offset-8 hover:decoration-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 dark:text-white"
+                  className="font-bold text-slate-900 underline decoration-2 underline-offset-8 hover:decoration-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 dark:text-white"
                 >
                   {c.title}
                 </a>
@@ -126,7 +126,7 @@ export default function TrainingTrackPage({ params }: { params: { track: string 
                 {c.title}
               </h2>
               <p className="mt-6 text-lg text-slate-900 dark:text-white">
-                <span className="text-[40px] font-black leading-none text-brand-700 dark:text-brand-300">{fa(c.hours)}</span> ساعت
+                <span className="text-[40px] font-black leading-none text-brand-700 dark:text-brand-300">{fa(c.hours)}</span> ساعت{" "}
                 {c.delivered && <span className="mr-4 font-semibold text-brand-700 dark:text-brand-300">برگزار شده است</span>}
               </p>
 
@@ -163,14 +163,15 @@ export default function TrainingTrackPage({ params }: { params: { track: string 
 
                 <div className="fade-in-up">
                   <h3 className="text-2xl font-black text-slate-900 dark:text-white">سرفصل جلسه‌به‌جلسه</h3>
-                  <ol className="mt-6 space-y-4">
+                  <ol className="mt-8 space-y-8">
                     {c.sessions.map((s) => (
                       <li key={s.title}>
-                        <details className={`group rounded-3xl ${tint ? "bg-white dark:bg-slate-800" : "bg-brand-50 dark:bg-slate-800"}`} open>
-                          <summary className="cursor-pointer list-none rounded-3xl px-6 py-5 text-lg font-bold text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 dark:text-white md:text-xl [&::-webkit-details-marker]:hidden">
+                        <details className="group" open>
+                          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-xl py-1 text-lg font-bold text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 dark:text-white md:text-xl [&::-webkit-details-marker]:hidden">
                             {s.title}
+                            <Plus className="h-5 w-5 shrink-0 rotate-45 text-brand-700 transition-transform duration-200 group-open:rotate-0 dark:text-brand-300 motion-reduce:transition-none" aria-hidden="true" />
                           </summary>
-                          <div className="px-6 pb-6">
+                          <div className="pt-3">
                             <ul className="list-disc space-y-1 pr-6 text-base leading-8 text-slate-800 dark:text-slate-200">
                               {s.topics.map((tp) => (
                                 <li key={tp}>{tp}</li>
@@ -227,7 +228,7 @@ export default function TrainingTrackPage({ params }: { params: { track: string 
                 <a
                   href={c.pdf}
                   download
-                  className="inline-flex items-start gap-3 font-bold text-white underline decoration-1 underline-offset-8 hover:decoration-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  className="inline-flex items-start gap-3 font-bold text-white underline decoration-2 underline-offset-8 hover:decoration-brand-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
                   <Download className="mt-2 h-4 w-4 shrink-0" aria-hidden="true" />
                   {c.title}

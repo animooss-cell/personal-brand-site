@@ -23,14 +23,14 @@ export default function TrainingHero({
   long?: boolean;
 }) {
   return (
-    <section className={`${INK_BG} overflow-x-clip ${BAND_X} pb-24 pt-20 md:pb-32 md:pt-28 lg:pb-40`}>
+    <section className={`${INK_BG} overflow-x-clip ${BAND_X} pb-24 pt-16 md:pb-32 md:pt-20 lg:pb-40`}>
       <div className="mx-auto max-w-6xl">
         <h1 className={`fade-in-up max-w-5xl text-white ${long ? H1_LONG : H1}`}>{title}</h1>
-        <div className="mt-10 grid items-center gap-12 md:mt-14 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
+        <div className="mt-10 grid items-center gap-12 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
           <div className="fade-in-up">
             <p className={`max-w-2xl text-slate-200 ${LEAD}`}>{lead}</p>
-            {stats && <div className="mt-12">{stats}</div>}
-            <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4">{actions}</div>
+            {stats && <div className="mt-10">{stats}</div>}
+            <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">{actions}</div>
           </div>
           <TrainingArt art={art} image={image} priority sizes="(min-width: 1024px) 50vw, 100vw" className={`fade-in-up hidden md:block ${BLEED_LEFT}`} />
         </div>

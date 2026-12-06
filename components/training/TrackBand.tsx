@@ -62,7 +62,7 @@ export default function TrackBand({
                 {courseHref ? (
                   <Link
                     href={courseHref(c)}
-                    className={`font-semibold underline decoration-1 underline-offset-8 hover:decoration-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${dark ? "focus-visible:outline-white" : "focus-visible:outline-brand-700"}`}
+                    className={`font-semibold underline decoration-2 underline-offset-8 hover:decoration-brand-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${dark ? "focus-visible:outline-white" : "focus-visible:outline-brand-700"}`}
                   >
                     {c.title}
                   </Link>

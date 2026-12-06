@@ -123,12 +123,12 @@ export default function TrainingPackagePage() {
         <div className="mx-auto max-w-6xl">
           <h2 className={`text-white ${H2}`}>{p.pathsHeading}</h2>
           <p className={`mt-6 max-w-3xl text-white ${LEAD}`}>{p.pathsLead}</p>
-          <ul className="mt-16 grid gap-x-16 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-16 max-w-4xl space-y-10">
             {TRAINING_PATHS.map((x) => (
-              <li key={x.name} className="fade-in-up">
-                <p className="text-2xl font-black text-white">{x.name}</p>
-                <p className="mt-3 text-lg text-white">
-                  <span className="text-[40px] font-black leading-none">{fa(x.hours)}</span> ساعت، {x.courses}
+              <li key={x.name} className="fade-in-up grid items-baseline gap-x-8 gap-y-1 sm:grid-cols-[1fr_auto]">
+                <p className="text-2xl font-black text-white md:text-3xl">{x.name}</p>
+                <p className="text-xl text-white md:text-2xl">
+                  <span className="font-black">{fa(x.hours)} ساعت</span>، {x.courses}
                 </p>
               </li>
             ))}
@@ -153,9 +153,11 @@ export default function TrainingPackagePage() {
       </section>
 
       <section className={`${BAND_X} pb-24 md:pb-32 lg:pb-40`}>
-        <div className="mx-auto max-w-3xl">
+        <div className="mx-auto max-w-6xl">
           <h2 className={`mb-12 text-slate-900 dark:text-white ${H2}`}>{p.faqHeading}</h2>
-          <TrainingFaq items={p.faqs} />
+          <div className="max-w-3xl">
+            <TrainingFaq items={p.faqs} />
+          </div>
         </div>
       </section>
 

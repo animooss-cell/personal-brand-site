@@ -56,7 +56,7 @@ export function Facts({ items, dark = false, stacked = false }: { items: { label
 // عددهای کوتاه زیر تیتر هیرو؛ عدد بالای برچسب دیده می‌شود ولی صفحه‌خوان اول برچسب را می‌خواند.
 export function HeroStats({ items }: { items: { value: string; label: string }[] }) {
   return (
-    <dl className="grid grid-cols-3 gap-4 sm:flex sm:flex-wrap sm:gap-x-12 sm:gap-y-6">
+    <dl className="grid max-w-2xl grid-cols-3 gap-6">
       {items.map((s) => (
         <div key={s.label} className="flex flex-col-reverse justify-end">
           <dt className="mt-2 text-base leading-6 text-slate-200 md:text-lg">{s.label}</dt>
