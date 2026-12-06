@@ -22,6 +22,9 @@ export const metadata: Metadata = {
 // رنگ‌های این صفحه. مرکب تیره (#0A2540) فقط در همین صفحه به کار می‌رود و به tailwind.config اضافه نشده است.
 // سبز #00C389 (bg-cta) فقط روی دکمه‌ی اصلی می‌آید.
 const INK_BG = "bg-[#0A2540]";
+// تصویر شاخص هر مسیر از سمت خودش تا لبه‌ی صفحه می‌رود (بخش با overflow-x-clip بریده می‌شود تا اسکرول افقی نسازد).
+const BLEED_LEFT = "lg:ml-[calc(max(2rem,(100vw-72rem)/2)*-1)]";
+const BLEED_RIGHT = "lg:mr-[calc(max(2rem,(100vw-72rem)/2)*-1)]";
 
 // دکمه‌ی اصلی: متن تیره روی سبز برند (کنتراست ۷٫۸ به ۱).
 const primaryButton =
@@ -122,7 +125,7 @@ export default async function CoursesCatalogPage() {
       {/* دوره‌های آماده: کارت‌های تصویری روی زمینه‌ی روشن */}
       <section id={c.ready.id} className="scroll-mt-28 px-4 py-24 md:px-8 md:py-32 lg:py-40">
         <div className="mx-auto max-w-6xl">
-          <h2 className="text-4xl font-black tracking-tight text-slate-900 md:text-5xl lg:text-6xl dark:text-white">{c.ready.heading}</h2>
+          <h2 className="[text-wrap:balance] text-4xl font-black tracking-tight text-slate-900 md:text-5xl lg:text-6xl dark:text-white">{c.ready.heading}</h2>
           <p className="mt-6 max-w-3xl text-lg leading-9 text-slate-800 md:text-xl md:leading-10 dark:text-slate-200">{c.ready.lead}</p>
 
           {courses.length > 0 ? (
@@ -174,7 +177,7 @@ export default async function CoursesCatalogPage() {
       <section id={c.package.id} className="scroll-mt-28">
         <div className="bg-brand-700 px-4 py-24 md:px-8 md:py-32">
           <div className="fade-in-up mx-auto max-w-6xl">
-            <h2 className="max-w-4xl text-4xl font-black leading-tight tracking-tight text-white md:text-5xl lg:text-6xl lg:leading-tight">{c.package.heading}</h2>
+            <h2 className="max-w-4xl [text-wrap:balance] text-4xl font-black leading-tight tracking-tight text-white md:text-5xl lg:text-6xl lg:leading-tight">{c.package.heading}</h2>
             <p className="mt-6 max-w-3xl text-lg leading-9 text-white md:text-xl md:leading-10">{c.package.lead}</p>
             <p className="mt-8">
               <Link href={PACKAGE_PATH} className={lightLink}>
@@ -191,10 +194,13 @@ export default async function CoursesCatalogPage() {
             <article
               key={t.id}
               aria-labelledby={`track-${t.slug}`}
-              className={`px-4 py-24 md:px-8 md:py-32 lg:py-40 ${dark ? INK_BG : "bg-[#FAFAF9] dark:bg-slate-950"}`}
+              className={`overflow-x-clip px-4 py-24 md:px-8 md:py-32 lg:py-40 ${dark ? INK_BG : "bg-[#FAFAF9] dark:bg-slate-900"}`}
             >
               <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-20">
-                <TrainingArt art={TRACK_ART[t.slug] ?? "package"} className={`fade-in-up rounded-[2rem] ${i % 2 === 1 ? "lg:order-last" : ""}`} />
+                <TrainingArt
+                  art={TRACK_ART[t.slug] ?? "package"}
+                  className={`fade-in-up -mx-4 md:-mx-8 lg:mx-0 ${i % 2 === 1 ? `lg:order-last ${BLEED_LEFT}` : BLEED_RIGHT}`}
+                />
                 <div className="fade-in-up">
                   <h3
                     id={`track-${t.slug}`}
@@ -235,7 +241,7 @@ export default async function CoursesCatalogPage() {
       {/* راه‌های دیگر برای شروع */}
       <section className="px-4 py-24 md:px-8 md:py-32 lg:py-40">
         <div className="mx-auto max-w-6xl">
-          <h2 className="text-4xl font-black tracking-tight text-slate-900 md:text-5xl lg:text-6xl dark:text-white">{c.others.heading}</h2>
+          <h2 className="[text-wrap:balance] text-4xl font-black tracking-tight text-slate-900 md:text-5xl lg:text-6xl dark:text-white">{c.others.heading}</h2>
           <ul className="mt-12 grid gap-12 md:grid-cols-2">
             {c.others.items.map((item) => (
               <li key={item.href}>
@@ -256,7 +262,7 @@ export default async function CoursesCatalogPage() {
       <section className={`${INK_BG} px-4 py-24 md:px-8 md:py-32`}>
         <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[1.4fr_1fr] md:items-center">
           <div>
-            <h2 className="text-4xl font-black leading-tight tracking-tight text-white md:text-5xl lg:text-6xl">{c.cta.heading}</h2>
+            <h2 className="[text-wrap:balance] text-4xl font-black leading-tight tracking-tight text-white md:text-5xl lg:text-6xl">{c.cta.heading}</h2>
             <p className="mt-6 text-lg leading-9 text-slate-200 md:text-xl">{c.cta.text}</p>
           </div>
           <div className="flex md:justify-end">
