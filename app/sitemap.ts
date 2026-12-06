@@ -5,6 +5,8 @@ import { BLOG_PAGE_SIZE, getPublishedPostsCount } from "@/lib/data";
 import { BLOG_ARTICLE_CATEGORIES, NEWS_CATEGORY } from "@/lib/categories";
 import { isBrokenSlug } from "@/lib/slug";
 import { CASE_STUDIES, CASE_STUDIES_HUB, caseStudyUrl } from "@/lib/case-studies";
+import { HUB_PATH as TRAINING_HUB_PATH, trackPath as trainingTrackPath } from "@/lib/content/training/package";
+import { TRAINING_TRACKS } from "@/lib/content/training/package-data";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = createClient();
@@ -33,6 +35,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/services/ai-training-ahvaz`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/services/ai-content-generation`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/services/corporate-ai-training`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${SITE_URL}${TRAINING_HUB_PATH}`, changeFrequency: "monthly", priority: 0.7 },
+    ...TRAINING_TRACKS.map((t) => ({ url: `${SITE_URL}${trainingTrackPath(t)}`, changeFrequency: "monthly" as const, priority: 0.7 })),
     { url: `${SITE_URL}${CASE_STUDIES_HUB.path}`, changeFrequency: "monthly", priority: 0.7 },
     ...CASE_STUDIES.map((c) => ({ url: caseStudyUrl(c.slug), changeFrequency: "monthly" as const, priority: 0.7 })),
     { url: `${SITE_URL}/blog`, changeFrequency: "daily", priority: 0.8 },
