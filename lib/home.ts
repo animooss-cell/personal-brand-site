@@ -43,7 +43,7 @@ export const HOME_COURSES_SECTION = {
   heading: "دوره‌های آموزشی هوش مصنوعی",
   lead: "آموزش روی کار واقعی خودتان",
   allLabel: "همه دوره‌ها",
-  allHref: "/services/ai-training-ahvaz",
+  allHref: "/services/courses",
 };
 
 export const BLOG_SECTION = { heading: "آخرین مقالات", lead: "یادداشت‌هایی درباره هوش مصنوعی، استارتاپ و رشد کسب‌وکار." };
