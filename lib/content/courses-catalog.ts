@@ -42,7 +42,7 @@ export const coursesCatalog = {
   },
   package: {
     id: "role-based-package",
-    heading: "بسته‌ی سازمانی بر اساس نقش",
+    heading: "بسته آموزش سازمانی تحول دیجیتال",
     lead: `${fa(packageCourseCount)} دوره در ${fa(TRAINING_TRACKS.length)} مسیر، تا هر گروه شغلی در سازمان همان چیزی را یاد بگیرد که در کارش لازم دارد. هر دوره حداقل ${fa(8)} ساعت است.`,
     // منبع: پرسش «دوره حضوری است یا آنلاین؟» در lib/content/training/package.ts
     format: "درون‌سازمانی؛ حضوری در سراسر ایران یا آنلاین",
