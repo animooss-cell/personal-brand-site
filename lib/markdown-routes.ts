@@ -4,7 +4,7 @@ export const MARKDOWN_PATHS: RegExp[] = [
   /^\/$/,
   /^\/about$/,
   /^\/services\/(?:ai-business-consulting|ai-growth-consulting|ai-training-ahvaz|ai-content-generation|corporate-ai-training|digital-transformation-ai-package)$/,
-  /^\/services\/digital-transformation-ai-package\/[^/]+$/,
+  /^\/services\/digital-transformation-ai-package\/[^/]+(?:\/[^/]+)?$/,
   /^\/case-studies$/,
   /^\/case-studies\/[^/]+$/,
   /^\/blog\/[^/]+$/,

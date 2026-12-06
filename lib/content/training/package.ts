@@ -66,9 +66,26 @@ export const trackPath = (t: TrainingTrack) => `${HUB_PATH}/${t.slug}`;
 export const coursesOf = (t: TrainingTrack): TrainingCourse[] =>
   t.courseIds.map((id) => TRAINING_COURSES.find((c) => c.id === id)).filter((c): c is TrainingCourse => !!c);
 export const industryModule = () => TRAINING_COURSES.find((c) => c.trackId === 0);
+// دوره‌هایی که صفحه‌ی مستقل دارند: مهندسی پرامپت (۷)، طراحی و ارزیابی مورد کاربردی (۱۰)، دستیار RAG (۱۲)، ایجنت‌ها (۱۳).
+export const STANDALONE_COURSE_IDS = [7, 10, 12, 13];
+export const hasStandalonePage = (c: TrainingCourse) => STANDALONE_COURSE_IDS.includes(c.id);
+export const trackOfCourse = (c: TrainingCourse) => TRAINING_TRACKS.find((t) => t.id === c.trackId);
+export const coursePath = (c: TrainingCourse) => {
+  const t = trackOfCourse(c);
+  return t ? `${HUB_PATH}/${t.slug}/${c.slug}` : HUB_PATH;
+};
+export const getStandaloneCourse = (trackSlug: string, courseSlug: string): TrainingCourse | undefined =>
+  TRAINING_COURSES.find((c) => hasStandalonePage(c) && c.slug === courseSlug && trackOfCourse(c)?.slug === trackSlug);
 export const courseAnchor = (c: TrainingCourse) => `course-${c.id}`;
 
 export const fa = (n: number) => n.toLocaleString("fa-IR");
+
+export function trainingCourseMarkdown(trackSlug: string, courseSlug: string): string | null {
+  const c = getStandaloneCourse(trackSlug, courseSlug);
+  if (!c) return null;
+  const t = getTrack(trackSlug);
+  return mdJoin([courseMarkdown(c, 1), t && mdLink(`همه‌ی دوره‌های ${t.name}`, trackPath(t))]);
+}
 
 function courseMarkdown(c: TrainingCourse, level: number) {
   return mdJoin([
