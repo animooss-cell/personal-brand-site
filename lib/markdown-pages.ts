@@ -9,6 +9,7 @@ import { aiGrowthConsultingMarkdown } from "@/lib/content/services/ai-growth-con
 import { aiTrainingAhvazMarkdown } from "@/lib/content/services/ai-training-ahvaz";
 import { aiContentGenerationMarkdown } from "@/lib/content/services/ai-content-generation";
 import { corporateAiTrainingMarkdown } from "@/lib/content/services/corporate-ai-training";
+import { trainingPackageMarkdown, trainingTrackMarkdown } from "@/lib/content/training/package";
 import { caseStudiesHubMarkdown, caseStudyMarkdown, getCaseStudy } from "@/lib/case-studies";
 
 import { normalizePath } from "@/lib/markdown-routes";
@@ -18,6 +19,7 @@ const SERVICE_MARKDOWN: Record<string, () => string> = {
   "ai-growth-consulting": aiGrowthConsultingMarkdown,
   "ai-content-generation": aiContentGenerationMarkdown,
   "corporate-ai-training": corporateAiTrainingMarkdown,
+  "digital-transformation-ai-package": trainingPackageMarkdown,
 };
 
 export type MarkdownResult = { markdown: string } | { redirect: string } | null;
@@ -26,6 +28,12 @@ export async function markdownForPath(pathname: string): Promise<MarkdownResult>
   const path = normalizePath(pathname);
   if (path === "/") return { markdown: await homeMarkdown() };
   if (path === "/about") return { markdown: aboutMarkdown(await getAboutPageData()) };
+
+  const trainingTrack = path.match(/^\/services\/digital-transformation-ai-package\/([^/]+)$/);
+  if (trainingTrack) {
+    const md = trainingTrackMarkdown(trainingTrack[1]);
+    return md ? { markdown: md } : null;
+  }
 
   const service = path.match(/^\/services\/([^/]+)$/);
   if (service) {

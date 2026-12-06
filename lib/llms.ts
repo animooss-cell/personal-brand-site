@@ -17,6 +17,7 @@ import { aiGrowthConsulting, aiGrowthConsultingMarkdown } from "@/lib/content/se
 import { aiTrainingAhvaz, aiTrainingAhvazMarkdown } from "@/lib/content/services/ai-training-ahvaz";
 import { aiContentGeneration, aiContentGenerationMarkdown } from "@/lib/content/services/ai-content-generation";
 import { corporateAiTraining, corporateAiTrainingMarkdown } from "@/lib/content/services/corporate-ai-training";
+import { HUB_PATH as TRAINING_HUB_PATH, trainingPackage, trainingPackageMarkdown } from "@/lib/content/training/package";
 import { aboutMarkdown, getAboutPageData } from "@/lib/about";
 import { getCourseBySlug, getPublishedCourses } from "@/lib/data";
 
@@ -34,6 +35,7 @@ const SERVICES = [
     en: "Corporate AI Training (in-person across Iran and online)",
     path: corporateAiTraining.path,
   },
+  { fa: trainingPackage.name, en: "Digital Transformation and AI Training Package (14 courses by role)", path: TRAINING_HUB_PATH },
 ];
 
 const RECORD_FA = [
@@ -135,6 +137,7 @@ export async function buildLlmsFullTxt() {
     { path: aiTrainingAhvaz.path, md: aiTrainingAhvazMarkdown(courses) },
     { path: aiContentGeneration.path, md: aiContentGenerationMarkdown() },
     { path: corporateAiTraining.path, md: corporateAiTrainingMarkdown() },
+    { path: TRAINING_HUB_PATH, md: trainingPackageMarkdown() },
     { path: "/case-studies", md: caseStudiesHubMarkdown() },
     ...(await Promise.all(
       CASE_STUDIES.map(async (c) => ({
