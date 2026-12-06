@@ -6,11 +6,14 @@ import { mdHeading, mdJoin, mdLink, mdList } from "@/lib/markdown";
 
 export type CaseStudyCourse = {
   title: string;
-  audience: string;
-  // فقط وقتی جزئیات واقعی داریم (مدت، تعداد، زمان)
+  // فقط وقتی مخاطب دوره را دقیقاً می‌دانیم
+  audience?: string;
+  // فقط وقتی جزئیات واقعی داریم (مدت، تعداد، زمان، برگزارکننده)
   facts?: string;
   // نمونه‌کار جداگانه‌ی همین دوره، اگر وجود داشته باشد
   slug?: string;
+  // slug صفحه‌ی همین دوره در /services/courses، اگر وجود داشته باشد
+  courseSlug?: string;
 };
 
 export type CaseStudyImpact = {
@@ -51,6 +54,11 @@ export const CASE_STUDY_SECTIONS = {
   details: "جزئیات دوره",
   result: "نتیجه",
 };
+
+// دوره‌ی HSE فولاد اکسین (نام و مسیر صفحه‌ی دوره همان است که صاحب سایت اعلام کرده)
+export const HSE_COURSE_NAME = "هوش مصنوعی در خدمت تیم HSE با رویکرد کارمند هوشمند";
+export const HSE_COURSE_SLUG = "ai-hse-smart-employee-foolad-oxin";
+const OXIN_META_TITLE = "دوره‌های هوش مصنوعی فولاد اکسین: گزارش‌نویسی و HSE";
 
 const KHUZESTAN_STEEL = { name: "شرکت فولاد خوزستان", alternateName: ["Khuzestan Steel", "Foolad Khuzestan"] };
 
@@ -176,18 +184,17 @@ export const CASE_STUDIES: CaseStudy[] = [
   },
   {
     slug: "foolad-oxin-ai-training",
-    title: "دوره‌ی تهیه‌ی گزارش با هوش مصنوعی برای فولاد اکسین خوزستان",
-    metaTitle: "دوره گزارش‌نویسی با هوش مصنوعی فولاد اکسین خوزستان",
+    title: "دوره‌های هوش مصنوعی برای فولاد اکسین خوزستان: گزارش‌نویسی و HSE",
+    metaTitle: OXIN_META_TITLE,
     metaDescription:
-      "دوره‌ی تهیه و نگارش گزارش با هوش مصنوعی برای فولاد اکسین خوزستان، با تدریس عبدالله احمدیان و برگزاری مدیریت آموزش فولاد خوزستان.",
+      "دوره‌ی تهیه و نگارش گزارش با هوش مصنوعی و «" + HSE_COURSE_NAME + "» برای پرسنل فولاد اکسین خوزستان؛ مدرس: عبدالله احمدیان.",
     client: { name: "شرکت فولاد اکسین خوزستان" },
-    industry: "صنایع فولاد و گزارش‌نویسی مدیریتی",
-    tags: ["فولاد اکسین", "گزارش‌نویسی", "خلاصه اسناد", "مدیریت آموزش"],
+    industry: "صنایع فولاد؛ گزارش‌نویسی و HSE",
+    tags: ["فولاد اکسین", "گزارش‌نویسی", "HSE", "کارمند هوشمند", "مدیریت آموزش"],
     impactStats: [
-      { value: "۱ دوره", label: "جامع با همکاری مدیریت آموزش" },
-      { value: "۷۰٪", label: "سرعت بیشتر در سنتز اسناد" },
-      { value: "۱۰۰٪", label: "رعایت محرمانگی اسناد فنی" },
-      { value: "کاربردی", label: "تبدیل صورت‌جلسات به تصمیم‌نامه" },
+      { value: "۲ دوره", label: "گزارش‌نویسی و HSE" },
+      { value: "۷۰٪", label: "سرعت بیشتر در تهیه‌ی اسناد، بر اساس بازخورد شرکت‌کنندگان دوره‌ها" },
+      { value: "تعهد قراردادی", label: "هیچ سند محرمانه‌ای وارد ابزار عمومی نمی‌شود" },
     ],
     highlights: [
       "به‌کارگیری ابزارهای تحلیل اسناد برای خلاصه‌سازی سریع گزارش‌های حجیم فنی و مهندسی",
@@ -195,10 +202,19 @@ export const CASE_STUDIES: CaseStudy[] = [
       "آموزش روش‌های ایمن ورود داده برای جلوگیری از نقض محرمانگی اطلاعات تولیدی",
     ],
     summary:
-      "عبدالله احمدیان، مدرس و مشاور هوش مصنوعی سازمانی در اهواز، دوره‌ی آموزش تهیه و نگارش گزارش با هوش مصنوعی را برای شرکت فولاد اکسین خوزستان برگزار کرد. برگزارکننده‌ی این دوره مدیریت آموزش شرکت فولاد خوزستان بود.",
-    details: [
-      { label: "برگزارکننده", value: "مدیریت آموزش شرکت فولاد خوزستان" },
-      { label: "موضوع", value: "آموزش تهیه و نگارش گزارش با هوش مصنوعی" },
+      "عبدالله احمدیان، مدرس و مشاور هوش مصنوعی سازمانی در اهواز، دو دوره برای شرکت فولاد اکسین خوزستان برگزار کرده است: دوره‌ی آموزش تهیه و نگارش گزارش با هوش مصنوعی، و دوره‌ی تخصصی و عملیاتی «" + HSE_COURSE_NAME + "» در ۴ جلسه‌ی ۴ ساعته برای پرسنل فولاد اکسین خوزستان. برگزارکننده‌ی دوره‌ی گزارش‌نویسی مدیریت آموزش شرکت فولاد خوزستان بود.",
+    // برگزارکننده فقط برای دوره‌ی گزارش‌نویسی ثبت شده است؛ برای دوره‌ی HSE برگزارکننده‌ای اعلام نشده.
+    courses: [
+      {
+        title: "آموزش تهیه و نگارش گزارش با هوش مصنوعی",
+        facts: "برگزارکننده: مدیریت آموزش شرکت فولاد خوزستان",
+      },
+      {
+        title: HSE_COURSE_NAME,
+        audience: "پرسنل فولاد اکسین خوزستان",
+        facts: "۴ جلسه‌ی ۴ ساعته؛ تخصصی و عملیاتی",
+        courseSlug: HSE_COURSE_SLUG,
+      },
     ],
   },
 ];
@@ -216,7 +232,14 @@ export const CASE_STUDIES_HUB = {
 export const caseStudyPath = (slug: string) => `${CASE_STUDIES_HUB.path}/${slug}`;
 export const caseStudyUrl = (slug: string) => `${SITE_URL}${caseStudyPath(slug)}`;
 export const getCaseStudy = (slug: string) => CASE_STUDIES.find((c) => c.slug === slug) ?? null;
-export const getCaseStudyForCourse = (courseSlug: string) => CASE_STUDIES.find((c) => c.courseSlug === courseSlug) ?? null;
+export const coursePath = (courseSlug: string) => `/services/courses/${courseSlug}`;
+// نمونه‌کار یک دوره: یا نمونه‌کار جداگانه‌ی خود دوره، یا نمونه‌کار چنددوره‌ای که این دوره یکی از دوره‌های آن است
+export const getCaseStudyForCourse = (courseSlug: string) =>
+  CASE_STUDIES.find((c) => c.courseSlug === courseSlug) ??
+  CASE_STUDIES.find((c) => c.courses?.some((k) => k.courseSlug === courseSlug)) ??
+  null;
+// دوره‌هایی از نمونه‌کارها که صفحه‌ی دوره دارند (برای لینک از هاب و صفحه‌ی دوره‌ی سازمانی)
+export const linkedCourses = (c: CaseStudy) => (c.courses ?? []).filter((k): k is CaseStudyCourse & { courseSlug: string } => !!k.courseSlug);
 
 export const CASE_STUDY_COURSE_LINK_LABEL = "صفحه‌ی این دوره";
 
@@ -233,7 +256,7 @@ export function caseStudyMarkdown(c: CaseStudy, course?: { title: string; slug: 
       mdList(
         c.courses.map(
           (k) =>
-            `**${k.slug ? mdLink(k.title, caseStudyPath(k.slug)) : k.title}** — ${k.audience}${k.facts ? ` (${k.facts})` : ""}`,
+            `**${k.slug ? mdLink(k.title, caseStudyPath(k.slug)) : k.courseSlug ? mdLink(k.title, coursePath(k.courseSlug)) : k.title}**${k.audience ? ` — برای ${k.audience}` : ""}${k.facts ? ` (${k.facts})` : ""}`,
         ),
       ),
     c.challenge && mdHeading(2, CASE_STUDY_SECTIONS.challenge),
@@ -244,7 +267,7 @@ export function caseStudyMarkdown(c: CaseStudy, course?: { title: string; slug: 
     c.details && mdList(c.details.map((d) => `**${d.label}:** ${d.value}`)),
     c.result && mdHeading(2, CASE_STUDY_SECTIONS.result),
     c.result,
-    course && `${CASE_STUDY_COURSE_LINK_LABEL}: ${mdLink(course.title, `/services/courses/${course.slug}`)}`,
+    course && `${CASE_STUDY_COURSE_LINK_LABEL}: ${mdLink(course.title, coursePath(course.slug))}`,
     `${mdLink("درخواست دوره برای سازمان شما", "/contact")} · ${mdLink("آموزش هوش مصنوعی در اهواز", "/services/ai-training-ahvaz")} · ${mdLink("دوره هوش مصنوعی سازمانی", "/services/corporate-ai-training")}`,
   ]);
 }

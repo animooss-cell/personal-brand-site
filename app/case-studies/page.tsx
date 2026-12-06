@@ -32,6 +32,7 @@ import {
   OVERALL_METRICS,
   caseStudyPath,
   caseStudyUrl,
+  coursePath,
 } from "@/lib/case-studies";
 import { buildBreadcrumbJsonLd, serializeJsonLd } from "@/lib/post-content";
 import { toWhatsappHref } from "@/lib/social";
@@ -352,9 +353,11 @@ export default function CaseStudiesPage() {
                       <div className="text-xs font-bold text-slate-900 dark:text-white leading-5">
                         {course.title}
                       </div>
-                      <div className="mt-1 text-[11px] text-brand-700 dark:text-brand-300">
-                        مخاطبان: {course.audience}
-                      </div>
+                      {course.audience && (
+                        <div className="mt-1 text-[11px] text-brand-700 dark:text-brand-300">
+                          مخاطبان: {course.audience}
+                        </div>
+                      )}
                     </div>
                     {course.facts && (
                       <div className="mt-2 text-[10px] text-slate-500 dark:text-slate-400">
@@ -444,6 +447,30 @@ export default function CaseStudiesPage() {
                 <p className="text-xs leading-6 text-slate-600 dark:text-slate-300 mb-5 line-clamp-3">
                   {c.summary}
                 </p>
+
+                {/* دوره‌های این نمونه‌کار؛ دوره‌هایی که صفحه دارند لینک می‌شوند */}
+                {c.courses && c.courses.length > 0 && (
+                  <div className="mb-5 rounded-2xl border border-gray-100 p-4 text-xs dark:border-slate-800">
+                    <div className="mb-2 font-bold text-slate-900 dark:text-white">دوره‌ها:</div>
+                    <ul className="space-y-1.5">
+                      {c.courses.map((k) => (
+                        <li key={k.title} className="flex items-start gap-1.5 leading-6 text-slate-600 dark:text-slate-300">
+                          <CheckCircle2 className="mt-1 h-3.5 w-3.5 flex-shrink-0 text-brand-600" aria-hidden="true" />
+                          {k.courseSlug ? (
+                            <Link
+                              href={coursePath(k.courseSlug)}
+                              className="font-semibold text-brand-700 hover:underline dark:text-brand-300"
+                            >
+                              {k.title}
+                            </Link>
+                          ) : (
+                            <span>{k.title}</span>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
 
                 {/* آمارهای تأثیرگذاری این پروژه */}
                 {c.impactStats && c.impactStats.length > 0 && (

@@ -141,6 +141,14 @@ export default function CorporateAiTrainingPage() {
               </Link>
             </li>
           ))}
+          {c.courseRecords.map((r) => (
+            <li key={r.path}>
+              <Link href={r.path} className="font-semibold text-brand-700 hover:underline dark:text-brand-300">
+                {r.title}
+              </Link>
+              {r.note && <span className="text-slate-500 dark:text-slate-400"> ({r.note})</span>}
+            </li>
+          ))}
           {c.otherRecords.map((r) => (
             <li key={r.title} className="text-slate-700 dark:text-slate-200">
               <span className="font-semibold">{r.title}</span>
