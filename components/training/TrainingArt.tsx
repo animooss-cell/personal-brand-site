@@ -11,20 +11,16 @@ const DEEP = "#007553";
 const MINT = "#E6FAF2";
 const MINT2 = "#B8EFD9";
 const WHITE = "#FFFFFF";
+const SOFT = "#66E0B3";
 
 export type TrainingArtKey = "package" | "senior" | "managers" | "experts" | "teams";
 
 export const TRAINING_ART_ALT: Record<TrainingArtKey, string> = {
-  package:
-    "نمودار سازمانی تخت با چهار لایه: یک نقطه‌ی سبز در بالا برای مدیران ارشد، دو نقطه برای مدیران و سرپرستان، سه نقطه برای کارشناسان و یک لایه‌ی پهن برای تیم‌های پروژه، همه با خط به هم وصل",
-  senior:
-    "نقشه‌ی تصمیم: سه مسیر از یک نقطه‌ی شروع جدا می‌شوند؛ دو مسیر آبی به بن‌بست می‌رسند و یک مسیر سبز به پرچم مقصد می‌رسد، با یک قطب‌نما در گوشه",
-  managers:
-    "جریان کار تیم: سه عضو تیم بالای سه ستون کار ایستاده‌اند و یک پیکان کارها را از ستون راست تا ستون چپ جلو می‌برد، جایی که کارهای انجام‌شده سبز شده‌اند",
-  experts:
-    "ابزار و داده: یک پنجره‌ی نرم‌افزار با خطوط یک پرامپت، یک نمودار میله‌ای سبز و آبی و یک ذره‌بین روی جدول داده",
-  teams:
-    "معماری و اتصال‌ها: سه لایه‌ی سیستم شامل پایگاه داده در پایین، بلوک مدل در وسط و سه اپلیکیشن در بالا که با خطوط و گره‌ها به هم وصل شده‌اند و یک مسیر سبز از داده تا اپلیکیشن را نشان می‌دهد",
+  package: "نمودار سازمانی چهارلایه از مدیران ارشد تا تیم‌های پروژه",
+  senior: "نقشه‌ی تصمیم با سه مسیر که فقط یکی به پرچم مقصد می‌رسد",
+  managers: "سه عضو تیم بالای تخته‌ی کار و جریان کارها از راست به چپ",
+  experts: "پنجره‌ی نرم‌افزار با پرامپت، نمودار داده و ذره‌بین روی جدول",
+  teams: "معماری سه‌لایه: پایگاه داده، مدل و اپلیکیشن‌ها با اتصال‌هایشان",
 };
 
 // تصویر شاخص هر مسیر بسته بر اساس slug مسیر در lib/content/training/package-data.ts
@@ -106,11 +102,11 @@ function SeniorArt() {
       <circle cx="520" cy="400" r="8" fill={MINT} />
       {/* پرچم مقصد */}
       <rect x="122" y="70" width="10" height="86" rx="5" fill={INK} />
-      <path d="M132 72 H192 L176 94 L192 116 H132 Z" fill={GREEN} />
+      <path d="M132 72 H192 L176 94 L192 116 H132 Z" fill={DEEP} />
       {/* قطب‌نما */}
       <circle cx="560" cy="80" r="44" fill={WHITE} />
       <path d="M560 46 L572 80 L560 114 L548 80 Z" fill={INK} />
-      <path d="M560 46 L572 80 H548 Z" fill={GREEN} />
+      <path d="M560 46 L572 80 H548 Z" fill={DEEP} />
       <circle cx="560" cy="80" r="6" fill={WHITE} />
     </>
   );
@@ -139,11 +135,9 @@ function ManagersArt() {
           <rect key={`${c}-${k}`} x={cols[c] + 16} y={180 + k * 62} width="108" height="46" rx="12" fill={c === 0 ? GREEN : MINT2} />
         )),
       )}
-      {/* کاری که در حال رفتن به ستون بعدی است */}
-      <rect x="376" y="300" width="108" height="46" rx="12" fill={GREEN} />
       <path d="M500 400 H90" stroke={INK} strokeWidth="10" strokeLinecap="round" />
       <path d="M110 382 L84 400 L110 418" stroke={INK} strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      <circle cx="510" cy="400" r="14" fill={GREEN} />
+      <circle cx="510" cy="400" r="14" fill={DEEP} />
     </>
   );
 }
@@ -166,9 +160,9 @@ function ExpertsArt() {
       {/* نمودار میله‌ای */}
       {[
         [110, 90, BLUE],
-        [170, 130, GREEN],
+        [170, 130, DEEP],
         [230, 70, BLUE],
-        [290, 150, GREEN],
+        [290, 150, DEEP],
         [350, 110, BLUE],
       ].map(([x, h, f]) => (
         <rect key={x as number} x={x as number} y={350 - (h as number)} width="40" height={h as number} rx="10" fill={f as string} />
@@ -205,24 +199,24 @@ function TeamsArt() {
       {/* اپلیکیشن‌ها */}
       {apps.map((x) => (
         <g key={x}>
-          <rect x={x - 70} y="40" width="140" height="88" rx="20" fill={x === 500 ? GREEN : WHITE} />
-          <rect x={x - 46} y="62" width="60" height="14" rx="7" fill={x === 500 ? INK : MINT2} />
-          <rect x={x - 46} y="88" width="92" height="14" rx="7" fill={x === 500 ? INK : MINT2} />
+          <rect x={x - 70} y="40" width="140" height="88" rx="20" fill={x === 500 ? DEEP : WHITE} />
+          <rect x={x - 46} y="62" width="60" height="14" rx="7" fill={x === 500 ? MINT : MINT2} />
+          <rect x={x - 46} y="88" width="92" height="14" rx="7" fill={x === 500 ? MINT : MINT2} />
         </g>
       ))}
       {[140, 320, 500].map((x) => (
-        <circle key={`n${x}`} cx={x} cy="176" r="10" fill={x === 140 ? BLUE : GREEN} />
+        <circle key={`n${x}`} cx={x} cy="176" r="10" fill={x === 140 ? BLUE : DEEP} />
       ))}
       {/* لایه‌ی مدل */}
       <rect x="170" y="208" width="300" height="84" rx="24" fill={INK} />
       {[230, 290, 350, 410].map((x, i) => (
-        <circle key={x} cx={x} cy="250" r="14" fill={i % 2 ? GREEN : MINT} />
+        <circle key={x} cx={x} cy="250" r="14" fill={i % 2 ? SOFT : MINT} />
       ))}
       {/* پایگاه داده */}
       <ellipse cx="320" cy="350" rx="110" ry="26" fill={DEEP} />
       <rect x="210" y="350" width="220" height="70" fill={DEEP} />
       <ellipse cx="320" cy="420" rx="110" ry="26" fill={DEEP} />
-      <ellipse cx="320" cy="350" rx="110" ry="26" fill={GREEN} />
+      <ellipse cx="320" cy="350" rx="110" ry="26" fill={SOFT} />
       <path d="M210 386 C 250 410, 390 410, 430 386" stroke={MINT} strokeWidth="6" fill="none" />
     </>
   );
@@ -251,7 +245,7 @@ type Props = {
 export default function TrainingArt({ art, image, alt = TRAINING_ART_ALT[art], sizes = "(min-width: 1024px) 560px, 100vw", priority, className = "" }: Props) {
   const Art = ART[art];
   return (
-    <div className={`relative aspect-[4/3] overflow-hidden ${className}`}>
+    <div className={`relative aspect-[4/3] overflow-hidden dark:brightness-[0.85] ${className}`}>
       {image ? (
         <Image src={image} alt={alt} fill sizes={sizes} priority={priority} className="object-cover" />
       ) : (

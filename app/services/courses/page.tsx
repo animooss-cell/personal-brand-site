@@ -86,22 +86,22 @@ export default async function CoursesCatalogPage() {
       <section className={`${INK_BG} px-4 pb-24 pt-20 md:px-8 md:pb-32 md:pt-28 lg:pb-40`}>
         <div className="mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-[1.6fr_1fr] lg:gap-12">
           <div className="fade-in-up">
-            <h1 className="text-5xl font-black leading-[1.1] tracking-tight text-white md:text-[64px] lg:text-[72px] xl:text-[88px] lg:leading-[1.05] xl:leading-[1.02]">{c.hero.title}</h1>
+            <h1 className="[text-wrap:balance] text-5xl font-black leading-[1.1] tracking-tight text-white md:text-[64px] lg:text-[72px] xl:text-[88px] lg:leading-[1.05] xl:leading-[1.02]">{c.hero.title}</h1>
             <p className="mt-8 max-w-2xl text-lg leading-9 text-slate-200 md:text-xl md:leading-10">{c.hero.lead}</p>
-            <dl className="mt-12 flex flex-wrap gap-x-12 gap-y-6">
+            <dl className="mt-12 grid grid-cols-3 gap-4 sm:flex sm:flex-wrap sm:gap-x-12 sm:gap-y-6">
               {courses.length > 0 && (
-                <div className="flex flex-col-reverse">
-                  <dt className="mt-2 text-base text-slate-200 md:text-lg">دوره‌ی آماده</dt>
-                  <dd className="text-5xl font-black text-white md:text-6xl">{fa(courses.length)}</dd>
+                <div className="flex flex-col-reverse justify-end">
+                  <dt className="mt-2 text-base leading-6 text-slate-200 md:text-lg">دوره‌ی آماده</dt>
+                  <dd className="text-4xl font-black text-white md:text-[40px]">{fa(courses.length)}</dd>
                 </div>
               )}
-              <div className="flex flex-col-reverse">
-                <dt className="mt-2 text-base text-slate-200 md:text-lg">دوره در بسته‌ی سازمانی</dt>
-                <dd className="text-5xl font-black text-white md:text-6xl">{fa(packageCourseCount)}</dd>
+              <div className="flex flex-col-reverse justify-end">
+                <dt className="mt-2 text-base leading-6 text-slate-200 md:text-lg">دوره در بسته‌ی سازمانی</dt>
+                <dd className="text-4xl font-black text-white md:text-[40px]">{fa(packageCourseCount)}</dd>
               </div>
-              <div className="flex flex-col-reverse">
-                <dt className="mt-2 text-base text-slate-200 md:text-lg">مسیر بر اساس نقش</dt>
-                <dd className="text-5xl font-black text-white md:text-6xl">{fa(tracks.length)}</dd>
+              <div className="flex flex-col-reverse justify-end">
+                <dt className="mt-2 text-base leading-6 text-slate-200 md:text-lg">مسیر بر اساس نقش</dt>
+                <dd className="text-4xl font-black text-white md:text-[40px]">{fa(tracks.length)}</dd>
               </div>
             </dl>
             <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4">
@@ -115,7 +115,7 @@ export default async function CoursesCatalogPage() {
               </a>
             </div>
           </div>
-          <TrainingArt art="package" priority className="fade-in-up rounded-[2rem]" />
+          <TrainingArt art="package" priority className="fade-in-up hidden rounded-[2rem] md:block" />
         </div>
       </section>
 
@@ -137,7 +137,7 @@ export default async function CoursesCatalogPage() {
                     <div className="relative aspect-[16/9] overflow-hidden md:aspect-auto md:min-h-full lg:aspect-[16/9] lg:min-h-0">
                       <Image
                         src={k.image}
-                        alt={k.title}
+                        alt=""
                         fill
                         sizes="(min-width: 1280px) 368px, (min-width: 1024px) 50vw, (min-width: 768px) 40vw, 100vw"
                         className="object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transform-none"
@@ -145,7 +145,7 @@ export default async function CoursesCatalogPage() {
                     </div>
                   )}
                   <div className="flex flex-1 flex-col p-7 md:p-8">
-                    <h3 className="text-2xl font-black leading-snug text-slate-900 dark:text-white">{k.title}</h3>
+                    <h3 className="text-xl font-black leading-snug text-slate-900 sm:text-2xl dark:text-white">{k.title}</h3>
                     {k.description && <p className="mt-4 text-base leading-8 text-slate-800 dark:text-slate-200">{k.description}</p>}
                     <div className="mb-8 mt-6">
                       <Facts
@@ -235,13 +235,13 @@ export default async function CoursesCatalogPage() {
       {/* راه‌های دیگر برای شروع */}
       <section className="px-4 py-24 md:px-8 md:py-32 lg:py-40">
         <div className="mx-auto max-w-6xl">
-          <h2 className="text-4xl font-black tracking-tight text-slate-900 md:text-5xl dark:text-white">{c.others.heading}</h2>
+          <h2 className="text-4xl font-black tracking-tight text-slate-900 md:text-5xl lg:text-6xl dark:text-white">{c.others.heading}</h2>
           <ul className="mt-12 grid gap-12 md:grid-cols-2">
             {c.others.items.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="text-2xl font-black text-brand-700 underline decoration-2 underline-offset-8 hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-700 md:text-3xl dark:text-brand-300"
+                  className="text-xl font-bold text-brand-700 underline decoration-2 underline-offset-8 hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-700 md:text-2xl dark:text-brand-300"
                 >
                   {item.label}
                 </Link>
@@ -256,7 +256,7 @@ export default async function CoursesCatalogPage() {
       <section className={`${INK_BG} px-4 py-24 md:px-8 md:py-32`}>
         <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[1.4fr_1fr] md:items-center">
           <div>
-            <h2 className="text-4xl font-black leading-tight tracking-tight text-white md:text-5xl">{c.cta.heading}</h2>
+            <h2 className="text-4xl font-black leading-tight tracking-tight text-white md:text-5xl lg:text-6xl">{c.cta.heading}</h2>
             <p className="mt-6 text-lg leading-9 text-slate-200 md:text-xl">{c.cta.text}</p>
           </div>
           <div className="flex md:justify-end">
