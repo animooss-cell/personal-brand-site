@@ -167,9 +167,9 @@ export default function TrainingTrackPage({ params }: { params: { track: string 
                     {c.sessions.map((s) => (
                       <li key={s.title}>
                         <details className="group" open>
-                          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-xl py-1 text-lg font-bold text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 dark:text-white md:text-xl [&::-webkit-details-marker]:hidden">
+                          <summary className="flex w-fit cursor-pointer list-none items-center gap-3 rounded-xl py-1 text-lg font-bold text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 dark:text-white md:text-xl [&::-webkit-details-marker]:hidden">
                             {s.title}
-                            <Plus className="h-5 w-5 shrink-0 rotate-45 text-brand-700 transition-transform duration-200 group-open:rotate-0 dark:text-brand-300 motion-reduce:transition-none" aria-hidden="true" />
+                            <Plus className="h-5 w-5 shrink-0 text-brand-700 transition-transform duration-200 group-open:rotate-45 dark:text-brand-300 motion-reduce:transition-none" aria-hidden="true" />
                           </summary>
                           <div className="pt-3">
                             <ul className="list-disc space-y-1 pr-6 text-base leading-8 text-slate-800 dark:text-slate-200">
