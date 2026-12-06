@@ -9,11 +9,6 @@ import { TRAINING_TRACKS } from "@/lib/content/training/package-data";
 import { HUB_PATH, coursePath, hasStandalonePage, coursesOf, fa, getTrack, industryModule, trackPath, trainingPackage } from "@/lib/content/training/package";
 
 export const revalidate = 300;
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return TRAINING_TRACKS.map((t) => ({ track: t.slug }));
-}
 
 export function generateMetadata({ params }: { params: { track: string } }): Metadata {
   const t = getTrack(params.track);

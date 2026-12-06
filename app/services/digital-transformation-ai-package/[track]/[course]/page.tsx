@@ -5,28 +5,17 @@ import { ArrowLeft, ArrowRight, Download } from "lucide-react";
 import { SITE_URL } from "@/lib/site";
 import { personRef } from "@/lib/schema";
 import { buildBreadcrumbJsonLd, serializeJsonLd } from "@/lib/post-content";
-import { TRAINING_COURSES } from "@/lib/content/training/package-data";
 import {
   HUB_PATH,
   coursePath,
   fa,
   getStandaloneCourse,
   getTrack,
-  hasStandalonePage,
-  trackOfCourse,
   trackPath,
   trainingPackage,
 } from "@/lib/content/training/package";
 
 export const revalidate = 300;
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return TRAINING_COURSES.filter(hasStandalonePage).flatMap((c) => {
-    const t = trackOfCourse(c);
-    return t ? [{ track: t.slug, course: c.slug }] : [];
-  });
-}
 
 type Params = { params: { track: string; course: string } };
 
