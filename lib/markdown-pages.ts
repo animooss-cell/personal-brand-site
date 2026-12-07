@@ -9,7 +9,7 @@ import { aiGrowthConsultingMarkdown } from "@/lib/content/services/ai-growth-con
 import { aiTrainingAhvazMarkdown } from "@/lib/content/services/ai-training-ahvaz";
 import { aiContentGenerationMarkdown } from "@/lib/content/services/ai-content-generation";
 import { corporateAiTrainingMarkdown } from "@/lib/content/services/corporate-ai-training";
-import { trainingCourseMarkdown, trainingPackageMarkdown, trainingTrackMarkdown } from "@/lib/content/training/package";
+import { trainingPackageMarkdown } from "@/lib/content/training/package";
 import { coursesCatalogMarkdown } from "@/lib/content/courses-catalog";
 import { caseStudiesHubMarkdown, caseStudyMarkdown, getCaseStudy } from "@/lib/case-studies";
 
@@ -29,17 +29,6 @@ export async function markdownForPath(pathname: string): Promise<MarkdownResult>
   const path = normalizePath(pathname);
   if (path === "/") return { markdown: await homeMarkdown() };
   if (path === "/about") return { markdown: aboutMarkdown(await getAboutPageData()) };
-
-  const trainingCourse = path.match(/^\/services\/digital-transformation-ai-package\/([^/]+)\/([^/]+)$/);
-  if (trainingCourse) {
-    const md = trainingCourseMarkdown(trainingCourse[1], trainingCourse[2]);
-    return md ? { markdown: md } : null;
-  }
-  const trainingTrack = path.match(/^\/services\/digital-transformation-ai-package\/([^/]+)$/);
-  if (trainingTrack) {
-    const md = trainingTrackMarkdown(trainingTrack[1]);
-    return md ? { markdown: md } : null;
-  }
 
   const service = path.match(/^\/services\/([^/]+)$/);
   if (service) {
