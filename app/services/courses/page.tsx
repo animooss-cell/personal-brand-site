@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ArrowDown } from "lucide-react";
-import TrainingArt, { TRACK_ART } from "@/components/training/TrainingArt";
+import TrainingArt from "@/components/training/TrainingArt";
 import { SITE_URL } from "@/lib/site";
 import { getPublishedCourses } from "@/lib/data";
 import { buildBreadcrumbJsonLd, serializeJsonLd } from "@/lib/post-content";
 import { fa } from "@/lib/content/training/package";
+import { TRAINING_COURSES } from "@/lib/content/training/package-data";
+import { isPackageCourse } from "@/lib/content/training/program";
 import { PACKAGE_PATH, coursePagePath, coursesCatalog as c, packageTracks } from "@/lib/content/courses-catalog";
-import CourseCard from "@/components/CourseCard";
+import CatalogCourseCard, { catalogSecondaryButton } from "@/components/courses-page/CatalogCourseCard";
 
 // فهرست دوره‌ها. دوره‌های آماده از Supabase می‌آیند و هر ۵ دقیقه تازه می‌شوند؛ صفحه پارامتر پویا ندارد.
 export const revalidate = 300;
@@ -19,43 +21,29 @@ export const metadata: Metadata = {
   openGraph: { title: c.title, description: c.description, url: c.path },
 };
 
-// رنگ‌های این صفحه. مرکب تیره (#0A2540) فقط در همین صفحه به کار می‌رود و به tailwind.config اضافه نشده است.
-// سبز #00C389 (bg-cta) فقط روی دکمه‌ی اصلی می‌آید.
+// رنگ‌ها و دکمه‌های فقط همین صفحه (کلاس‌های Tailwind داخل همین فایل؛ چیزی به استایل سراسری اضافه نشده است).
+// مرکب #0A2540 برای زمینه‌ی هیرو و فراخوان و متن تیره؛ سبز #00C389 فقط روی دکمه‌ی اصلی.
 const INK_BG = "bg-[#0A2540]";
-// تصویر شاخص هر مسیر از سمت خودش تا لبه‌ی صفحه می‌رود (بخش با overflow-x-clip بریده می‌شود تا اسکرول افقی نسازد).
-const BLEED_LEFT = "lg:ml-[calc(max(2rem,(100vw-72rem)/2)*-1)]";
-const BLEED_RIGHT = "lg:mr-[calc(max(2rem,(100vw-72rem)/2)*-1)]";
+const H2 = "[text-wrap:balance] text-3xl font-black leading-tight text-[#0A2540] md:text-5xl dark:text-white";
 
-// دکمه‌ی اصلی: متن تیره روی سبز برند (کنتراست ۷٫۸ به ۱).
+// سه سطح دکمه: اصلی (سبز پر، متن مرکب ۶٫۷۸)، ثانویه (خط‌دار، catalogSecondaryButton)، متنی
 const primaryButton =
-  "inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full bg-cta px-8 py-3.5 text-base font-bold text-cta-fg transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transform-none";
-// دکمه‌ی ثانویه روی زمینه‌ی روشن: متن سفید روی brand-700 (کنتراست ۵٫۷ به ۱).
-const darkButton =
-  "inline-flex min-h-12 w-fit cursor-pointer items-center gap-2 rounded-full bg-brand-700 px-7 py-3 text-base font-bold text-white transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-700 motion-reduce:transform-none dark:focus-visible:outline-brand-300";
-// دکمه‌ی ثانویه روی زمینه‌ی تیره: متن مرکب روی سفید.
-const lightButton =
-  "inline-flex min-h-12 w-fit cursor-pointer items-center gap-2 rounded-full bg-white px-7 py-3 text-base font-bold text-[#0A2540] transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transform-none";
-const lightLink =
-  "inline-flex min-h-12 items-center gap-2 py-3 text-lg font-bold text-white underline decoration-2 underline-offset-8 hover:decoration-brand-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
+  "inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full bg-[#00C389] px-7 py-3 text-base font-bold text-[#0A2540] transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transform-none";
+const textOnDark =
+  "inline-flex min-h-12 cursor-pointer items-center gap-2 px-1 text-base font-bold text-white hover:text-brand-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
+const textOnLight =
+  "inline-flex min-h-12 cursor-pointer items-center gap-2 px-1 text-base font-bold text-[#0F4C81] hover:text-brand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0F4C81] dark:text-brand-200 dark:hover:text-brand-100 dark:focus-visible:outline-brand-200";
 
-function Facts({ items, dark = false }: { items: { label: string; value: string }[]; dark?: boolean }) {
-  return (
-    <dl className="grid gap-4 text-base leading-7 md:text-lg md:leading-8">
-      {items.map((i) => (
-        <div key={i.label} className="grid grid-cols-[7.5rem_1fr] gap-4 md:grid-cols-[9rem_1fr]">
-          <dt className={`font-bold ${dark ? "text-white" : "text-slate-900 dark:text-white"}`}>{i.label}</dt>
-          <dd className={dark ? "text-slate-200" : "text-slate-800 dark:text-slate-200"}>{i.value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
+// «برگزار شده» از داده‌ی بسته (فقط دوره‌ی مهندسی پرامپت)
+const DELIVERED = new Set(TRAINING_COURSES.filter((k) => k.delivered).map((k) => k.slug));
 
 export default async function CoursesCatalogPage() {
   const courses = await getPublishedCourses();
   const tracks = packageTracks();
   const l = c.labels;
-  const packageCourseCount = tracks.reduce((n, t) => n + t.courses.length, 0);
+  // دوره‌های عمومی در بخش خودشان؛ دوره‌های بسته زیر مسیرشان
+  const generalCourses = courses.filter((k) => !isPackageCourse(k));
+  const packageCourses = courses.filter(isPackageCourse);
 
   const itemListJsonLd = {
     "@context": "https://schema.org",
@@ -80,158 +68,149 @@ export default async function CoursesCatalogPage() {
   ]);
 
   return (
-    <div dir="rtl">
+    <div dir="rtl" className="courses-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(itemListJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }} />
 
-      {/* هیرو: زمینه‌ی مرکب تیره، تیتر خیلی بزرگ و تصویر شاخص بسته */}
-      <section className={`${INK_BG} px-4 pb-24 pt-20 md:px-8 md:pb-32 md:pt-28 lg:pb-40`}>
-        <div className="mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-[1.6fr_1fr] lg:gap-12">
+      {/* هیرو: تیتر، یک جمله، دکمه‌ی اصلی رزرو جلسه و دو دکمه‌ی متنی برای پرش به بخش‌ها */}
+      <section className={`${INK_BG} px-4 pb-20 pt-16 md:px-8 md:pb-28 md:pt-24`}>
+        <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.5fr_1fr]">
           <div className="fade-in-up">
-            <h1 className="[text-wrap:balance] text-5xl font-black leading-[1.1] tracking-tight text-white md:text-[64px] lg:text-[72px] xl:text-[88px] lg:leading-[1.05] xl:leading-[1.02]">{c.hero.title}</h1>
-            <p className="mt-8 max-w-2xl text-lg leading-9 text-slate-200 md:text-xl md:leading-10">{c.hero.lead}</p>
-            <dl className="mt-12 grid grid-cols-3 gap-4 sm:flex sm:flex-wrap sm:gap-x-12 sm:gap-y-6">
-              {courses.length > 0 && (
-                <div className="flex flex-col-reverse justify-end">
-                  <dt className="mt-2 text-base leading-6 text-slate-200 md:text-lg">دوره‌ی آماده</dt>
-                  <dd className="text-4xl font-black text-white md:text-[40px]">{fa(courses.length)}</dd>
-                </div>
-              )}
-              <div className="flex flex-col-reverse justify-end">
-                <dt className="mt-2 text-base leading-6 text-slate-200 md:text-lg">دوره در بسته‌ی سازمانی</dt>
-                <dd className="text-4xl font-black text-white md:text-[40px]">{fa(packageCourseCount)}</dd>
-              </div>
-              <div className="flex flex-col-reverse justify-end">
-                <dt className="mt-2 text-base leading-6 text-slate-200 md:text-lg">مسیر بر اساس نقش</dt>
-                <dd className="text-4xl font-black text-white md:text-[40px]">{fa(tracks.length)}</dd>
-              </div>
-            </dl>
-            <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4">
-              <a href={`#${c.ready.id}`} className={primaryButton}>
+            <h1 className="[text-wrap:balance] text-4xl font-black leading-[1.2] text-white sm:text-5xl md:text-[56px] lg:text-[64px] xl:text-[72px] lg:leading-[1.15]">{c.hero.title}</h1>
+            <p className="mt-6 max-w-2xl text-lg leading-9 text-slate-200 md:mt-8 md:text-xl md:leading-10">{c.hero.lead}</p>
+            <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <Link href="/contact" className={primaryButton}>
+                {c.hero.cta}
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <div className="flex flex-wrap gap-x-6">
+              <a href={`#${c.ready.id}`} className={textOnDark}>
                 {c.hero.primary}
                 <ArrowDown className="h-4 w-4" aria-hidden="true" />
               </a>
-              <a href={`#${c.package.id}`} className={lightLink}>
+              <a href={`#${c.package.id}`} className={textOnDark}>
                 {c.hero.secondary}
                 <ArrowDown className="h-4 w-4" aria-hidden="true" />
               </a>
+              </div>
             </div>
           </div>
           <TrainingArt art="package" priority className="fade-in-up hidden rounded-[2rem] md:block" />
         </div>
       </section>
 
-      {/* دوره‌های آماده: کارت‌های تصویری روی زمینه‌ی روشن */}
-      <section id={c.ready.id} className="scroll-mt-28 px-4 py-24 md:px-8 md:py-32 lg:py-40">
+      {/* دوره‌های عمومی (غیر از بسته) */}
+      <section id={c.ready.id} className="scroll-mt-28 px-4 py-20 md:px-8 md:py-28">
         <div className="mx-auto max-w-6xl">
-          <h2 className="[text-wrap:balance] text-4xl font-black tracking-tight text-slate-900 md:text-5xl lg:text-6xl dark:text-white">{c.ready.heading}</h2>
-          <p className="mt-6 max-w-3xl text-lg leading-9 text-slate-800 md:text-xl md:leading-10 dark:text-slate-200">{c.ready.lead}</p>
-
-          {courses.length > 0 ? (
-            <ul className="mt-16 grid gap-8 lg:grid-cols-2 xl:grid-cols-3">
-              {courses.map((k, i) => (
-                <CourseCard key={k.id} course={k} index={i} />
+          <h2 className={H2}>{c.ready.heading}</h2>
+          <p className="mt-5 max-w-3xl text-lg leading-9 text-slate-800 dark:text-slate-200">{c.ready.lead}</p>
+          {generalCourses.length > 0 ? (
+            <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {generalCourses.map((k, i) => (
+                <CatalogCourseCard key={k.id} course={k} index={i} delivered={DELIVERED.has(k.slug)} />
               ))}
             </ul>
           ) : (
-            <p className="mt-16 max-w-3xl rounded-[2rem] bg-brand-50 p-8 text-lg leading-9 text-slate-900 dark:bg-slate-900 dark:text-white">{c.ready.empty}</p>
+            <p className="mt-12 max-w-3xl rounded-3xl bg-brand-50 p-8 text-lg leading-9 text-[#0A2540] dark:bg-slate-900 dark:text-white">{c.ready.empty}</p>
           )}
         </div>
       </section>
 
-      {/* بسته آموزش سازمانی: سرآغاز روی سبز تیره، سپس هر مسیر یک بخش تمام‌عرض با تصویر شاخص خودش */}
+      {/* بسته آموزش سازمانی: سرآغاز روی نعنایی، سپس ۱۴ دوره زیر چهار مسیر */}
       <section id={c.package.id} className="scroll-mt-28">
-        <div className="bg-brand-700 px-4 py-24 md:px-8 md:py-32">
+        <div className="bg-brand-50 px-4 py-20 md:px-8 md:py-24 dark:bg-slate-900">
           <div className="fade-in-up mx-auto max-w-6xl">
-            <h2 className="max-w-4xl [text-wrap:balance] text-4xl font-black leading-tight tracking-tight text-white md:text-5xl lg:text-6xl lg:leading-tight">{c.package.heading}</h2>
-            <p className="mt-6 max-w-3xl text-lg leading-9 text-white md:text-xl md:leading-10">{c.package.lead}</p>
-            <p className="mt-8">
-              <Link href={PACKAGE_PATH} className={lightLink}>
+            <h2 className={`max-w-4xl ${H2}`}>{c.package.heading}</h2>
+            <p className="mt-5 max-w-3xl text-lg leading-9 text-slate-800 dark:text-slate-200">{c.package.lead}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href={PACKAGE_PATH} className={catalogSecondaryButton}>
                 {c.package.hubLink}
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               </Link>
-            </p>
+            </div>
           </div>
         </div>
 
-        {tracks.map(({ track: t, path, courses: list }, i) => {
-          const dark = i % 2 === 1;
-          return (
-            <article
-              key={t.id}
-              aria-labelledby={`track-${t.slug}`}
-              className={`overflow-x-clip px-4 py-24 md:px-8 md:py-32 lg:py-40 ${dark ? INK_BG : "bg-[#FAFAF9] dark:bg-slate-900"}`}
-            >
-              <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-20">
-                <TrainingArt
-                  art={TRACK_ART[t.slug] ?? "package"}
-                  className={`fade-in-up -mx-4 md:-mx-8 lg:mx-0 ${i % 2 === 1 ? `lg:order-last ${BLEED_LEFT}` : BLEED_RIGHT}`}
-                />
-                <div className="fade-in-up">
-                  <h3
-                    id={`track-${t.slug}`}
-                    className={`text-4xl font-black leading-tight tracking-tight md:text-5xl ${dark ? "text-white" : "text-slate-900 dark:text-white"}`}
-                  >
-                    {t.name}
-                  </h3>
-                  <p className={`mt-4 text-xl font-bold md:text-2xl ${dark ? "text-brand-300" : "text-brand-700 dark:text-brand-300"}`}>{t.headline}</p>
-                  <div className="mt-10">
-                    <Facts
-                      dark={dark}
-                      items={[
+        <div className="bg-white px-4 pb-20 md:px-8 md:pb-28 dark:bg-transparent">
+          <div className="mx-auto max-w-6xl">
+            {tracks.map(({ track: t, path, courses: list }) => {
+              const cards = packageCourses.filter((k) => k.track === t.slug);
+              return (
+                <article key={t.id} aria-labelledby={`track-${t.slug}`} className="pt-20 md:pt-28">
+                  <div>
+                      <h3 id={`track-${t.slug}`} className="[text-wrap:balance] text-2xl font-black leading-snug text-[#0A2540] md:text-4xl dark:text-white">
+                        {c.package.trackTitle(t.name)}
+                      </h3>
+                      <p className="mt-3 text-lg font-bold text-[#0F4C81] md:text-xl dark:text-brand-200">{t.headline}</p>
+                      <p className="mt-3 max-w-3xl text-base leading-8 text-slate-800 dark:text-slate-200">{t.goal}</p>
+                    <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-2 text-base leading-7">
+                      {[
                         { label: l.duration, value: `${fa(t.totalHours)} ساعت در ${fa(list.length)} دوره` },
                         { label: l.audience, value: t.audience },
                         { label: l.format, value: c.package.format },
-                      ]}
-                    />
+                      ].map((f) => (
+                        <div key={f.label} className="flex gap-2">
+                          <dt className="shrink-0 font-bold text-[#0A2540] dark:text-white">{f.label}:</dt>
+                          <dd className="text-slate-700 dark:text-slate-300">{f.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
                   </div>
-                  <ul className={`mt-10 space-y-4 text-base leading-7 md:text-lg ${dark ? "text-white" : "text-slate-900 dark:text-white"}`}>
-                    {list.map((k) => (
-                      <li key={k.id} className="flex items-baseline justify-between gap-6">
-                        <span className="font-semibold">{k.title}</span>
-                        <span className={`shrink-0 ${dark ? "text-slate-200" : "text-slate-800 dark:text-slate-200"}`}>{fa(k.hours)} ساعت</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <Link href={path} className={`mt-12 ${dark ? lightButton : darkButton}`}>
+                  {cards.length > 0 ? (
+                    // ۲ یا ۴ دوره در دو ستون، بقیه در سه ستون؛ تا کارت تنها در ردیف آخر نماند
+                    <ul className={`mt-10 grid gap-6 sm:grid-cols-2 ${cards.length % 2 === 0 && cards.length < 6 ? "" : "lg:grid-cols-3"}`}>
+                      {cards.map((k, i) => (
+                        <CatalogCourseCard key={k.id} course={k} index={i} heading="h4" delivered={DELIVERED.has(k.slug)} />
+                      ))}
+                    </ul>
+                  ) : (
+                    // اگر دیتابیس در دسترس نباشد، فهرست عنوان‌ها از داده‌ی بسته
+                    <ul className="mt-8 space-y-3 text-base leading-7 text-[#0A2540] dark:text-white">
+                      {list.map((k) => (
+                        <li key={k.id} className="flex items-baseline justify-between gap-6">
+                          <span className="font-semibold">{k.title}</span>
+                          <span className="shrink-0 text-slate-700 dark:text-slate-300">{fa(k.hours)} ساعت</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <Link href={path} className={`mt-6 ${textOnLight}`}>
                     {c.package.button(t.name)}
                     <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                   </Link>
-                </div>
-              </div>
-            </article>
-          );
-        })}
+                </article>
+              );
+            })}
+          </div>
+        </div>
       </section>
 
-      {/* راه‌های دیگر برای شروع */}
-      <section className="px-4 py-24 md:px-8 md:py-32 lg:py-40">
+      {/* قالب‌های دیگر برگزاری: دو مسیر دیگر، هرکدام با دکمه */}
+      <section className="bg-brand-50 px-4 py-20 md:px-8 md:py-28 dark:bg-slate-900">
         <div className="mx-auto max-w-6xl">
-          <h2 className="[text-wrap:balance] text-4xl font-black tracking-tight text-slate-900 md:text-5xl lg:text-6xl dark:text-white">{c.others.heading}</h2>
-          <ul className="mt-12 grid gap-12 md:grid-cols-2">
+          <h2 className={H2}>{c.others.heading}</h2>
+          <ul className="mt-10 grid gap-10 md:grid-cols-2">
             {c.others.items.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className="text-xl font-bold text-brand-700 underline decoration-2 underline-offset-8 hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-700 md:text-2xl dark:text-brand-300"
-                >
+              <li key={item.href} className="flex flex-col">
+                <p className="text-lg leading-9 text-slate-800 dark:text-slate-200">{item.text}</p>
+                <Link href={item.href} className={`mt-5 ${catalogSecondaryButton}`}>
                   {item.label}
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 </Link>
-                <p className="mt-4 text-lg leading-9 text-slate-800 dark:text-slate-200">{item.text}</p>
               </li>
             ))}
           </ul>
         </div>
       </section>
 
-      {/* فراخوان پایانی روی مرکب تیره */}
-      <section className={`${INK_BG} px-4 py-24 md:px-8 md:py-32`}>
+      {/* فراخوان پایانی روی مرکب */}
+      <section className={`${INK_BG} px-4 py-20 md:px-8 md:py-28`}>
         <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[1.4fr_1fr] md:items-center">
           <div>
-            <h2 className="[text-wrap:balance] text-4xl font-black leading-tight tracking-tight text-white md:text-5xl lg:text-6xl">{c.cta.heading}</h2>
-            <p className="mt-6 text-lg leading-9 text-slate-200 md:text-xl">{c.cta.text}</p>
+            <h2 className="[text-wrap:balance] text-3xl font-black leading-tight text-white md:text-5xl">{c.cta.heading}</h2>
+            <p className="mt-5 text-lg leading-9 text-slate-200 md:text-xl">{c.cta.text}</p>
           </div>
-          <div className="flex md:justify-end">
+          <div className="flex flex-wrap gap-4 md:justify-end">
             <Link href="/contact" className={primaryButton}>
               {c.cta.button}
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
