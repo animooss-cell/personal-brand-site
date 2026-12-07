@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, ListChecks, Clock, Users, Building2 } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ListChecks, Building2 } from "lucide-react";
 import { SITE_URL } from "@/lib/site";
 import { personRef } from "@/lib/schema";
 import { corporateAiTraining } from "@/lib/content/services/corporate-ai-training";
 import { CASE_STUDIES, caseStudyPath } from "@/lib/case-studies";
 import { buildBreadcrumbJsonLd, serializeJsonLd } from "@/lib/post-content";
-import FaqAccordion from "@/components/FaqAccordion";
 import RichText from "@/components/RichText";
-import EntityBio from "@/components/EntityBio";
+import CorpFaq from "@/components/corporate-training/CorpFaq";
+import CorpEntityBio from "@/components/corporate-training/CorpEntityBio";
 
 export const revalidate = 300;
 
@@ -22,7 +22,16 @@ export const metadata: Metadata = {
   openGraph: { title, description, url: c.path },
 };
 
-const formatIcons = [Clock, Clock, Users];
+// ظاهر فقط همین صفحه (کلاس‌های Tailwind داخل همین فایل و دو کامپوننت components/corporate-training)؛ متن‌ها همه از lib/content است.
+// مرکب #0A2540 برای متن تیره، آبی برند #0F4C81 برای تأکید و دکمه‌ی متنی، سبز #00C389 فقط روی دکمه‌ی اصلی.
+const H2 = "text-2xl font-black leading-snug text-[#0A2540] md:text-4xl dark:text-white";
+const SECTION = "px-4 py-16 md:px-8 md:py-24";
+const primaryButton =
+  "inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full bg-[#00C389] px-7 py-3 text-base font-bold text-[#0A2540] transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transform-none";
+const textButton =
+  "inline-flex min-h-12 w-fit cursor-pointer items-center gap-2 text-base font-bold text-[#0F4C81] hover:text-brand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0F4C81] dark:text-brand-200 dark:hover:text-brand-100 dark:focus-visible:outline-brand-200";
+const inlineLink =
+  "font-bold text-[#0F4C81] underline decoration-[#00C389] decoration-2 underline-offset-4 hover:text-brand-800 dark:text-brand-200 dark:hover:text-brand-100";
 
 export default function CorporateAiTrainingPage() {
   const url = `${SITE_URL}${c.path}`;
@@ -71,109 +80,150 @@ export default function CorporateAiTrainingPage() {
   ]);
 
   return (
-    <div dir="rtl">
+    <div dir="rtl" className="corporate-training-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(serviceJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(courseJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }} />
 
-      <section className="px-4 pt-6 md:px-8">
-        <div className="fade-in-up mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-gradient-to-br from-slate-900 via-brand-900 to-slate-900 px-6 py-16 text-center md:py-20">
-          <h1 className="text-3xl font-extrabold text-white md:text-5xl">{c.hero.title}</h1>
-          <p className="mx-auto mt-4 max-w-2xl text-base text-slate-300 md:text-lg">{c.hero.lead}</p>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-4xl px-6 py-16">
-        <p className="mb-12 text-base leading-7 text-slate-600 dark:text-slate-300">
-          <RichText parts={c.intro} />
-        </p>
-
-        <EntityBio />
-
-        <h2 className="mb-4 flex items-center gap-2 text-2xl font-bold text-slate-900 dark:text-white">
-          <Building2 className="h-6 w-6 text-brand-600" aria-hidden="true" />
-          {c.audiencesHeading}
-        </h2>
-        <ul className="mb-12 space-y-2 text-base leading-7 text-slate-600 dark:text-slate-300">
-          {c.audiences.map((item) => (
-            <li key={item} className="flex items-start gap-2">
-              <CheckCircle2 className="mt-1 h-4 w-4 flex-shrink-0 text-brand-600" aria-hidden="true" />
-              {item}
-            </li>
-          ))}
-        </ul>
-
-        <h2 className="mb-6 text-2xl font-bold text-slate-900 dark:text-white">{c.formatsHeading}</h2>
-        <div className="mb-12 grid gap-6 sm:grid-cols-3">
-          {c.formats.map(({ title: formatTitle, desc }, i) => {
-            const Icon = formatIcons[i];
-            return (
-              <div key={formatTitle} className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
-                <Icon className="mb-3 h-6 w-6 text-brand-600" aria-hidden="true" />
-                <h3 className="mb-2 text-base font-bold text-slate-900 dark:text-white">{formatTitle}</h3>
-                <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">{desc}</p>
-              </div>
-            );
-          })}
-        </div>
-
-        <h2 className="mb-4 flex items-center gap-2 text-2xl font-bold text-slate-900 dark:text-white">
-          <ListChecks className="h-6 w-6 text-brand-600" aria-hidden="true" />
-          {c.curriculumHeading}
-        </h2>
-        <ul className="mb-12 space-y-2 text-base leading-7 text-slate-600 dark:text-slate-300">
-          {c.curriculum.map((item) => (
-            <li key={item} className="flex items-start gap-2">
-              <CheckCircle2 className="mt-1 h-4 w-4 flex-shrink-0 text-brand-600" aria-hidden="true" />
-              {item}
-            </li>
-          ))}
-        </ul>
-
-        <h2 className="mb-3 text-2xl font-bold text-slate-900 dark:text-white">{c.recordsHeading}</h2>
-        <p className="mb-4 text-base leading-7 text-slate-600 dark:text-slate-300">{c.recordsIntro}</p>
-        <ul className="mb-12 space-y-2 text-base leading-7">
-          {CASE_STUDIES.map((cs) => (
-            <li key={cs.slug}>
-              <Link href={caseStudyPath(cs.slug)} className="font-semibold text-brand-700 hover:underline dark:text-brand-300">
-                {cs.title}
-              </Link>
-            </li>
-          ))}
-          {c.courseRecords.map((r) => (
-            <li key={r.path}>
-              <Link href={r.path} className="font-semibold text-brand-700 hover:underline dark:text-brand-300">
-                {r.title}
-              </Link>
-              {r.note && <span className="text-slate-500 dark:text-slate-400"> ({r.note})</span>}
-            </li>
-          ))}
-          {c.otherRecords.map((r) => (
-            <li key={r.title} className="text-slate-700 dark:text-slate-200">
-              <span className="font-semibold">{r.title}</span>
-              <span className="text-slate-500 dark:text-slate-400"> ({r.note})</span>
-            </li>
-          ))}
-        </ul>
-
-        <h2 className="mb-4 text-2xl font-bold text-slate-900 dark:text-white">سوالات متداول</h2>
-        <div className="mb-12">
-          <FaqAccordion items={c.faqs.map((f) => ({ question: f.q, answer: f.a }))} />
-        </div>
-      </section>
-
-      <section className="px-4 pb-16 md:px-8">
-        <div className="mx-auto max-w-6xl rounded-[2rem] bg-brand-dark px-6 py-16 text-center md:py-20">
-          <h2 className="text-2xl font-bold text-white md:text-3xl">{c.cta.heading}</h2>
-          <p className="mt-4 text-base text-white/90 md:text-lg">{c.cta.text}</p>
-          <Link
-            href="/contact"
-            className="mt-8 inline-flex cursor-pointer items-center gap-2 rounded-full bg-cta px-7 py-3.5 text-base font-semibold text-cta-fg shadow-sm transition-colors duration-200 hover:bg-cta-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cta-fg focus-visible:ring-2 focus-visible:ring-white"
-          >
+      {/* هیرو: زمینه‌ی برند با گرادیان ملایم مرکب به سبز تیره، H1 بزرگ، توضیح و دکمه‌ی اصلی (همان متن و مقصد دکمه‌ی پایان صفحه) */}
+      <section className="bg-gradient-to-bl from-[#0A2540] via-[#0A2540] to-brand-900 px-4 pb-20 pt-16 md:px-8 md:pb-32 md:pt-28">
+        <div className="fade-in-up mx-auto max-w-6xl">
+          <h1 className="max-w-4xl [text-wrap:balance] text-4xl font-black leading-[1.2] text-white md:text-6xl lg:text-[88px] lg:leading-[1.1]">{c.hero.title}</h1>
+          <p className="mt-6 max-w-3xl text-lg leading-9 text-slate-200 md:mt-8 md:text-xl md:leading-10">{c.hero.lead}</p>
+          <Link href="/contact" className={`mt-10 ${primaryButton}`}>
             {c.cta.button}
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           </Link>
+        </div>
+      </section>
+
+      {/* معرفی و مدرس */}
+      <section className={SECTION}>
+        <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-2 lg:gap-20">
+          <p className="text-lg leading-9 text-slate-800 dark:text-slate-200">
+            <RichText parts={c.intro} linkClassName={inlineLink} />
+          </p>
+          <CorpEntityBio headingClass={H2} linkClass={textButton} />
+        </div>
+      </section>
+
+      {/* مخاطبان */}
+      <section className={`bg-brand-50 dark:bg-slate-900 ${SECTION}`}>
+        <div className="mx-auto max-w-6xl">
+          <h2 className={`flex items-center gap-3 ${H2}`}>
+            <Building2 className="h-7 w-7 shrink-0 text-[#0F4C81] dark:text-brand-300" aria-hidden="true" />
+            {c.audiencesHeading}
+          </h2>
+          <ul className="mt-10 grid gap-x-12 gap-y-5 text-base leading-8 text-slate-800 md:grid-cols-2 md:text-lg dark:text-slate-200">
+            {c.audiences.map((item) => (
+              <li key={item} className="flex items-start gap-3">
+                <CheckCircle2 className="mt-1.5 h-5 w-5 shrink-0 text-brand-700 dark:text-brand-300" aria-hidden="true" />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* قالب‌ها: سه کارت هم‌ارتفاع؛ کارت میانی برجسته */}
+      <section className={SECTION}>
+        <div className="mx-auto max-w-6xl">
+          <h2 className={H2}>{c.formatsHeading}</h2>
+          <div className="mt-10 grid gap-6 lg:grid-cols-3">
+            {c.formats.map(({ title: formatTitle, desc }, i) => {
+              const featured = i === 1;
+              return (
+                <div
+                  key={formatTitle}
+                  className={`fade-in-up flex h-full flex-col rounded-3xl p-7 transition-transform duration-200 hover:-translate-y-1 motion-reduce:transform-none md:p-8 ${
+                    featured ? "bg-[#0F4C81] text-white" : "bg-brand-50 dark:bg-slate-900"
+                  }`}
+                  style={{ animationDelay: `${i * 80}ms` }}
+                >
+                  <h3 className={`text-2xl font-black ${featured ? "text-white" : "text-[#0A2540] dark:text-white"}`}>{formatTitle}</h3>
+                  <p className={`mt-3 text-base leading-8 ${featured ? "text-white/90" : "text-slate-700 dark:text-slate-300"}`}>{desc}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* سرفصل‌ها */}
+      <section className={`bg-brand-50 dark:bg-slate-900 ${SECTION}`}>
+        <div className="mx-auto max-w-6xl">
+          <h2 className={`flex items-center gap-3 ${H2}`}>
+            <ListChecks className="h-7 w-7 shrink-0 text-[#0F4C81] dark:text-brand-300" aria-hidden="true" />
+            {c.curriculumHeading}
+          </h2>
+          <ul className="mt-10 grid gap-x-12 gap-y-5 text-base leading-8 text-slate-800 md:grid-cols-2 md:text-lg dark:text-slate-200">
+            {c.curriculum.map((item) => (
+              <li key={item} className="flex items-start gap-3">
+                <CheckCircle2 className="mt-1.5 h-5 w-5 shrink-0 text-brand-700 dark:text-brand-300" aria-hidden="true" />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* سوابق: همان فهرست؛ هر لینک یک دکمه‌ی متنی */}
+      <section className={SECTION}>
+        <div className="mx-auto max-w-6xl">
+          <h2 className={H2}>{c.recordsHeading}</h2>
+          <p className="mt-5 max-w-3xl text-lg leading-9 text-slate-800 dark:text-slate-200">{c.recordsIntro}</p>
+          <ul className="mt-8 max-w-3xl space-y-2">
+            {CASE_STUDIES.map((cs) => (
+              <li key={cs.slug}>
+                <Link href={caseStudyPath(cs.slug)} className={textButton}>
+                  {cs.title}
+                  <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+            {c.courseRecords.map((r) => (
+              <li key={r.path} className="pb-2">
+                <Link href={r.path} className={textButton}>
+                  {r.title}
+                  <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </Link>
+                {r.note && <span className="block text-base leading-7 text-slate-700 dark:text-slate-300"> ({r.note})</span>}
+              </li>
+            ))}
+            {c.otherRecords.map((r) => (
+              <li key={r.title} className="py-2 text-base leading-7">
+                <span className="font-bold text-[#0A2540] dark:text-white">{r.title}</span>
+                <span className="text-slate-700 dark:text-slate-300"> ({r.note})</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* سوالات متداول */}
+      <section className={`bg-brand-50 dark:bg-slate-900/60 ${SECTION}`}>
+        <div className="mx-auto max-w-4xl">
+          <h2 className={H2}>سوالات متداول</h2>
+          <div className="mt-10">
+            <CorpFaq items={c.faqs} />
+          </div>
+        </div>
+      </section>
+
+      {/* فراخوان پایانی: نوار تمام‌عرض آبی برند */}
+      <section className="bg-[#0F4C81] px-4 py-16 md:px-8 md:py-24">
+        <div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-[1.4fr_1fr] md:items-center">
+          <div>
+            <h2 className="text-2xl font-black leading-snug text-white md:text-4xl">{c.cta.heading}</h2>
+            <p className="mt-4 text-lg leading-9 text-white/90">{c.cta.text}</p>
+          </div>
+          <div className="flex md:justify-end">
+            <Link href="/contact" className={primaryButton}>
+              {c.cta.button}
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </section>
     </div>
