@@ -1,4 +1,4 @@
-import { getAboutContent, getLatestNews, getLatestPosts, getPublishedCourses, getServices, getSettings } from "@/lib/data";
+import { getAboutContent, getGeneralCourses, getLatestNews, getLatestPosts, getServices, getSettings } from "@/lib/data";
 import { NEWS_CATEGORY } from "@/lib/categories";
 import { mdHeading, mdJoin, mdLink, mdList } from "@/lib/markdown";
 import { ENTITY_STATEMENT_FA, STARTUP_WEEKEND_ROLE } from "@/lib/site";
@@ -91,7 +91,7 @@ export async function homeMarkdown() {
     getHeroContent(),
     getTrustCollaborations(),
     getServices(),
-    getPublishedCourses(),
+    getGeneralCourses(),
     getHomeLatestPosts(),
     getLatestNews(1),
     getHomeAboutContent(),

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { getPublishedCourses } from "@/lib/data";
+import { getGeneralCourses } from "@/lib/data";
 import { SITE_URL } from "@/lib/site";
 import { buildBreadcrumbJsonLd, buildFaqJsonLd, serializeJsonLd } from "@/lib/post-content";
 import { STARTUP_WEEKEND_CITIES, STARTUP_WEEKEND_ROLE, joinFa } from "@/lib/site";
@@ -162,7 +162,7 @@ const WHY_POINTS = [
 ];
 
 export default async function ServicesPage() {
-  const courses = await getPublishedCourses();
+  const courses = await getGeneralCourses();
 
   const itemListJsonLd = {
     "@context": "https://schema.org",

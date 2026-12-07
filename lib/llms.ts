@@ -40,7 +40,7 @@ import { TRAINING_COURSES } from "@/lib/content/training/package-data";
 const PACKAGE_COURSES = TRAINING_COURSES.filter(hasStandalonePage);
 import { aboutMarkdown, getAboutPageData } from "@/lib/about";
 import { COURSES_CATALOG_PATH, coursesCatalog, coursesCatalogMarkdown } from "@/lib/content/courses-catalog";
-import { getCourseBySlug, getPublishedCourses } from "@/lib/data";
+import { getCourseBySlug, getGeneralCourses, getPublishedCourses } from "@/lib/data";
 
 // /llms.txt و /llms-full.txt از همین فایل ساخته می‌شوند؛ جمله‌ی معرفی، خدمات و پروفایل‌ها از همان منابع صفحه‌ها می‌آیند.
 
@@ -159,12 +159,12 @@ ${list([
 }
 
 export async function buildLlmsFullTxt() {
-  const [about, courses] = await Promise.all([getAboutPageData(), getPublishedCourses()]);
+  const [about, courses, generalCourses] = await Promise.all([getAboutPageData(), getPublishedCourses(), getGeneralCourses()]);
   const sections: { path: string; md: string }[] = [
     { path: "/about", md: aboutMarkdown(about) },
     { path: aiBusinessConsulting.path, md: aiBusinessConsultingMarkdown() },
     { path: aiGrowthConsulting.path, md: aiGrowthConsultingMarkdown() },
-    { path: aiTrainingAhvaz.path, md: aiTrainingAhvazMarkdown(courses) },
+    { path: aiTrainingAhvaz.path, md: aiTrainingAhvazMarkdown(generalCourses) },
     { path: aiContentGeneration.path, md: aiContentGenerationMarkdown() },
     { path: corporateAiTraining.path, md: corporateAiTrainingMarkdown() },
     { path: TRAINING_HUB_PATH, md: trainingPackageMarkdown() },

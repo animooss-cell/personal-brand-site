@@ -2,11 +2,13 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, Clock, BarChart3 } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Clock, BarChart3, Download } from "lucide-react";
 import { getCourseBySlug } from "@/lib/data";
 import { personRef } from "@/lib/schema";
 import { caseStudyPath, getCaseStudyForCourse } from "@/lib/case-studies";
 import { SITE_URL } from "@/lib/site";
+import PackageLabel from "@/components/training/PackageLabel";
+import { isPackageCourse, packageProgram, packageTrackName } from "@/lib/content/training/program";
 import {
   normalizeContentLinks,
   fillEmptyImageAlt,
@@ -19,6 +21,10 @@ import {
 } from "@/lib/post-content";
 
 export const revalidate = 300;
+
+// دکمه‌های کادر آبی دوره‌های بسته: اصلی سبز برند با متن مرکب (۶٫۷۸)، ثانویه سفید با متن مرکب (۱۵٫۵۴)
+const PKG_BUTTON =
+  "inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full px-6 py-3 text-base font-bold transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transform-none";
 
 const DIGIT_MAP: Record<string, string> = {
   "۰": "0", "۱": "1", "۲": "2", "۳": "3", "۴": "4", "۵": "5", "۶": "6", "۷": "7", "۸": "8", "۹": "9",
@@ -73,6 +79,11 @@ export default async function CourseDetailPage({ params }: { params: { slug: str
     fillEmptyImageAlt(optimizeContentImages(normalizeContentLinks(course.content)), course.title)
   );
 
+  // دوره‌های «بسته آموزش سازمانی تحول دیجیتال و هوشمندسازی»: برچسب، شرایط برگزاری و PDF سرفصل.
+  // برای دوره‌های دیگر pkg نادرست است و هیچ‌کدام از این بخش‌ها و تغییرهای اسکیما اعمال نمی‌شود.
+  const pkg = isPackageCourse(course);
+  const trackName = pkg ? packageTrackName(course.track) : undefined;
+
   const courseJsonLd = {
     "@context": "https://schema.org",
     "@type": "Course",
@@ -81,15 +92,22 @@ export default async function CourseDetailPage({ params }: { params: { slug: str
     url: `${SITE_URL}/services/courses/${course.slug}`,
     inLanguage: "fa",
     provider: personRef,
-    hasCourseInstance: {
-      "@type": "CourseInstance",
-      courseMode: "Onsite",
-      courseWorkload: durationToIsoWorkload(course.duration),
-      location: {
-        "@type": "Place",
-        address: { "@type": "PostalAddress", addressLocality: "اهواز", addressCountry: "IR" },
-      },
-    },
+    hasCourseInstance: pkg
+      ? {
+          // دوره‌های بسته درون‌سازمانی‌اند؛ حضوری در سراسر ایران یا آنلاین، پس مکان ثابت ندارند
+          "@type": "CourseInstance",
+          courseMode: ["Onsite", "Online"],
+          courseWorkload: durationToIsoWorkload(course.duration),
+        }
+      : {
+          "@type": "CourseInstance",
+          courseMode: "Onsite",
+          courseWorkload: durationToIsoWorkload(course.duration),
+          location: {
+            "@type": "Place",
+            address: { "@type": "PostalAddress", addressLocality: "اهواز", addressCountry: "IR" },
+          },
+        },
     // بدون price ساختگی؛ هزینه‌ی هر دوره بعد از شناخت نیاز تیم شفاف می‌شود.
     offers: {
       "@type": "Offer",
@@ -136,6 +154,7 @@ export default async function CourseDetailPage({ params }: { params: { slug: str
               </span>
             )}
           </div>
+          {pkg && <PackageLabel trackName={trackName} className="mt-6 justify-center" />}
         </div>
 
         {course.image && (
@@ -153,6 +172,34 @@ export default async function CourseDetailPage({ params }: { params: { slug: str
 
         {course.description?.trim() && (
           <p className="mb-10 text-base leading-8 text-slate-600 dark:text-slate-300">{course.description.trim()}</p>
+        )}
+
+        {pkg && (
+          <section aria-labelledby="package-facts" className="mb-10 rounded-3xl bg-[#0F4C81] p-7 text-white md:p-8">
+            <h2 id="package-facts" className="text-lg font-bold">
+              {packageProgram.factsHeading}
+            </h2>
+            <dl className="mt-5 grid gap-x-8 gap-y-5 sm:grid-cols-2">
+              {[...packageProgram.facts, { label: "نحوه‌ی برگزاری", value: packageProgram.format }].map((f) => (
+                <div key={f.label}>
+                  <dt className="text-base text-white/70">{f.label}</dt>
+                  <dd className="mt-1 text-base font-bold leading-7">{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="mt-8 flex flex-wrap gap-4">
+              {course.syllabus_pdf && (
+                <a href={course.syllabus_pdf} download className={`${PKG_BUTTON} bg-[#00C389] text-[#0A2540]`}>
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                  {packageProgram.pdfButton}
+                </a>
+              )}
+              <Link href={packageProgram.hubPath} className={`${PKG_BUTTON} bg-white text-[#0A2540]`}>
+                {packageProgram.hubButton}
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+          </section>
         )}
 
         {course.outline.length > 0 && (

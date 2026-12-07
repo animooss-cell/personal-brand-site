@@ -1,4 +1,4 @@
-import { getCourseBySlug, getPostBySlug, getPublishedCourses } from "@/lib/data";
+import { getCourseBySlug, getGeneralCourses, getPostBySlug, getPublishedCourses } from "@/lib/data";
 import { NEWS_CATEGORY, BLOG_ARTICLE_CATEGORIES } from "@/lib/categories";
 import { normalizeContentLinks } from "@/lib/post-content";
 import { htmlToMarkdown, mdHeading, mdJoin, mdLink } from "@/lib/markdown";
@@ -44,7 +44,7 @@ export async function markdownForPath(pathname: string): Promise<MarkdownResult>
   const service = path.match(/^\/services\/([^/]+)$/);
   if (service) {
     if (service[1] === "courses") return { markdown: coursesCatalogMarkdown(await getPublishedCourses()) };
-    if (service[1] === "ai-training-ahvaz") return { markdown: aiTrainingAhvazMarkdown(await getPublishedCourses()) };
+    if (service[1] === "ai-training-ahvaz") return { markdown: aiTrainingAhvazMarkdown(await getGeneralCourses()) };
     const build = SERVICE_MARKDOWN[service[1]];
     return build ? { markdown: build() } : null;
   }

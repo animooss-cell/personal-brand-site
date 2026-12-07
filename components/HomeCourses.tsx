@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { getPublishedCourses } from "@/lib/data";
+import { getGeneralCourses } from "@/lib/data";
 import { HOME_COURSES_SECTION } from "@/lib/home";
 
 // اعداد لاتین (مثلاً «16 ساعت» در فیلد مدت دوره) را فارسی می‌کند.
@@ -24,7 +24,7 @@ const IMAGE_SIZES: Record<number, string> = {
 };
 
 export default async function HomeCourses() {
-  const courses = (await getPublishedCourses()).slice(0, 4);
+  const courses = (await getGeneralCourses()).slice(0, 4);
   if (!courses.length) return null;
 
   return (

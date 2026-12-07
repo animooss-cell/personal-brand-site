@@ -28,7 +28,7 @@ import {
   Compass,
   Zap,
 } from "lucide-react";
-import { getPublishedCourses } from "@/lib/data";
+import { getGeneralCourses } from "@/lib/data";
 import { SITE_URL } from "@/lib/site";
 import { personRef } from "@/lib/schema";
 import { aiTrainingAhvaz } from "@/lib/content/services/ai-training-ahvaz";
@@ -75,7 +75,7 @@ export const metadata: Metadata = {
 const trackIcons = [Users, Building2, GraduationCap];
 
 export default async function AiTrainingAhvazPage() {
-  const courses = await getPublishedCourses();
+  const courses = await getGeneralCourses();
 
   const courseJsonLd = {
     "@context": "https://schema.org",

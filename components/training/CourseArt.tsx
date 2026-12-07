@@ -752,6 +752,8 @@ type Props = {
   inverse?: boolean;
   // بدون عنوان روی تصویر؛ برای جایی که عنوان کنار تصویر به‌صورت H1 آمده است
   bare?: boolean;
+  // قاب ۱۶:۹ برای تصویر شاخص دوره در سیستم عادی دوره‌ها (کارت و صفحه‌ی /services/courses/[slug])
+  wide?: boolean;
 };
 
 export default function CourseArt({
@@ -764,13 +766,17 @@ export default function CourseArt({
   className = "",
   inverse = false,
   bare = false,
+  wide = false,
 }: Props) {
   const label = alt ?? courseArtAlt(course);
   const p = palette(trackSlug, inverse);
   const motif = MOTIFS[course.id];
-  const lines = wrap(course.title);
+  const lines = wrap(course.title, wide ? 34 : 24);
+  // قاب ۱۶:۹ همان نقش و عنوان را دارد؛ نقش کمی به راست می‌رود تا در میانه‌ی قاب پهن بنشیند
+  const W = wide ? 854 : 640;
+  const motifShift = wide ? "translate(107 0)" : bare ? "translate(0 -70)" : undefined;
   return (
-    <div className={`relative aspect-[4/3] overflow-hidden ${className}`}>
+    <div className={`relative ${wide ? "aspect-video" : "aspect-[4/3]"} overflow-hidden ${className}`}>
       {image ? (
         <Image
           src={image}
@@ -782,13 +788,13 @@ export default function CourseArt({
         />
       ) : (
         <svg
-          viewBox="0 0 640 480"
+          viewBox={`0 0 ${W} 480`}
           role="img"
           aria-label={label}
           className="absolute inset-0 h-full w-full"
           preserveAspectRatio="xMidYMid slice"
         >
-          <rect width="640" height="480" fill={p.bg} />
+          <rect width={W} height="480" fill={p.bg} />
           {!bare && (
             <g
               fontFamily="var(--font-vazirmatn), Tahoma, sans-serif"
@@ -798,7 +804,7 @@ export default function CourseArt({
               {lines.map((l, i) => (
                 <text
                   key={i}
-                  x="600"
+                  x={W - 40}
                   y={70 + i * 44}
                   fontSize="32"
                   fontWeight="900"
@@ -810,7 +816,7 @@ export default function CourseArt({
             </g>
           )}
           {/* بدون عنوان، نقش در میانه‌ی قاب می‌نشیند */}
-          <g transform={bare ? "translate(0 -70)" : undefined}>
+          <g transform={motifShift}>
             {motif?.draw(p)}
           </g>
           <text
