@@ -7,6 +7,7 @@ import LatestNewsBanner from "@/components/LatestNewsBanner";
 import About from "@/components/About";
 import Services from "@/components/Services";
 import HomeCourses from "@/components/HomeCourses";
+import PackageTeaser from "@/components/home/PackageTeaser";
 import CTASection from "@/components/CTASection";
 import { buildPersonSummaryJsonLd } from "@/lib/schema";
 import { serializeJsonLd } from "@/lib/post-content";
@@ -38,6 +39,7 @@ export default function Home() {
       <TrustStrip />
       <Services />
       <HomeCourses />
+      <PackageTeaser />
       <FeatureStrip />
       <BlogGrid />
       <LatestNewsBanner />
