@@ -5,8 +5,12 @@ import { SITE_URL } from "@/lib/site";
 import { personRef } from "@/lib/schema";
 import { buildBreadcrumbJsonLd, serializeJsonLd } from "@/lib/post-content";
 import { TRAINING_COURSES, TRAINING_FULL_PDF, TRAINING_PATHS, TRAINING_TRACKS } from "@/lib/content/training/package-data";
-import { coursesOf, fa, trackPath, trainingPackage as p } from "@/lib/content/training/package";
+import { coursesOf, fa, industryModule, trainingPackage as p } from "@/lib/content/training/package";
+import { isPackageCourse, packageProgram } from "@/lib/content/training/program";
+import { COURSES_CATALOG_PATH } from "@/lib/content/courses-catalog";
+import { getPublishedCourses } from "@/lib/data";
 import TrainingFaq from "@/components/training/TrainingFaq";
+import CourseCard from "@/components/CourseCard";
 
 export const revalidate = 300;
 
@@ -17,12 +21,29 @@ export const metadata: Metadata = {
   openGraph: { title: p.title, description: p.description, url: p.path },
 };
 
+// دکمه‌ی ثانویه روی زمینه‌ی سبز تیره: متن مرکب روی سفید
+const lightButton =
+  "inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full bg-white px-7 py-3.5 text-base font-semibold text-[#0A2540] transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transform-none";
+// دکمه‌ی ثانویه روی زمینه‌ی روشن: متن سفید روی brand-700 (۵٫۷)
+const darkButton =
+  "inline-flex min-h-12 w-fit cursor-pointer items-center gap-2 rounded-full bg-brand-700 px-7 py-3 text-base font-bold text-white transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-700 motion-reduce:transform-none dark:focus-visible:outline-brand-300";
+// دکمه‌ی پرش به بخش هر مسیر: نعنایی با متن و حاشیه‌ی آبی
+const anchorButton =
+  "inline-flex min-h-12 cursor-pointer items-center rounded-full border-2 border-[#0F4C81] bg-brand-100 px-5 py-2.5 text-base font-bold text-[#0F4C81] transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0F4C81] motion-reduce:transform-none dark:border-transparent dark:bg-white dark:text-[#0A2540] dark:focus-visible:outline-white";
+
+// جمله‌ی فرق این دوره‌ها با دوره‌های عمومی سایت؛ فقط از واقعیت‌های بسته (درون‌سازمانی، به تفکیک نقش، سرفصل جلسه‌به‌جلسه و PDF)
+const tracksLead =
+  "این ۱۴ دوره درون‌سازمانی‌اند و هرکدام برای یک نقش مشخص در سازمان نوشته شده است. کارت هر دوره برچسب «آموزش سازمانی تحول دیجیتال و هوشمندسازی» دارد و صفحه‌اش سرفصل جلسه‌به‌جلسه و PDF همان دوره را نشان می‌دهد. دوره‌های عمومی سایت در فهرست دوره‌ها هستند.";
+
 const ctaClass =
   "inline-flex cursor-pointer items-center gap-2 rounded-full bg-cta px-7 py-3.5 text-base font-semibold text-cta-fg transition-colors duration-200 hover:bg-cta-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
-export default function TrainingPackagePage() {
+export default async function TrainingPackagePage() {
   const url = `${SITE_URL}${p.path}`;
   const mainCourses = TRAINING_COURSES.filter((c) => c.trackId !== 0);
+  const mod = industryModule();
+  // کارت‌ها از سیستم عادی دوره‌ها (جدول courses) می‌آیند؛ ترتیب همان position است
+  const published = (await getPublishedCourses()).filter(isPackageCourse);
 
   const courseJsonLd = {
     "@context": "https://schema.org",
@@ -70,58 +91,87 @@ export default function TrainingPackagePage() {
                 <Download className="h-4 w-4" aria-hidden="true" />
                 دانلود سرفصل کامل (PDF)
               </a>
-              <Link href="/contact" className="inline-flex items-center gap-2 px-2 py-3 text-base font-semibold text-white underline underline-offset-4 hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+              <Link href="/contact" className={lightButton}>
                 {p.cta.button}
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
           </div>
-          <dl className="grid grid-cols-3 gap-4 rounded-3xl bg-brand-800 p-6 text-white lg:grid-cols-1 lg:gap-8 lg:p-10">
-            <div>
-              <dd className="text-5xl font-extrabold md:text-6xl">{fa(mainCourses.length)}</dd>
-              <dt className="mt-1 text-base md:text-lg">دوره‌ی مستقل</dt>
-            </div>
-            <div>
-              <dd className="text-5xl font-extrabold md:text-6xl">{fa(TRAINING_TRACKS.length)}</dd>
-              <dt className="mt-1 text-base md:text-lg">مسیر بر اساس نقش</dt>
-            </div>
-            <div>
-              <dd className="text-5xl font-extrabold md:text-6xl">{fa(8)}</dd>
-              <dt className="mt-1 text-base md:text-lg">ساعت، حداقل مدت هر دوره</dt>
-            </div>
+          {/* شرایط ثابت همه‌ی دوره‌های بسته */}
+          <dl className="grid gap-5 rounded-3xl bg-brand-800 p-6 text-white sm:grid-cols-2 lg:grid-cols-1 lg:p-10">
+            {[...packageProgram.facts, { label: "نحوه‌ی برگزاری", value: packageProgram.format }].map((f) => (
+              <div key={f.label}>
+                <dt className="text-base text-white/80">{f.label}</dt>
+                <dd className="mt-1 text-lg font-bold leading-8">{f.value}</dd>
+              </div>
+            ))}
           </dl>
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-16 md:px-8 md:py-24">
-        <h2 className="mb-10 text-3xl font-extrabold text-slate-900 dark:text-white md:text-4xl">{p.tracksHeading}</h2>
-        <div className="space-y-6">
-          {TRAINING_TRACKS.map((t, i) => (
-            <article key={t.id} className="fade-in-up grid gap-8 rounded-3xl bg-brand-50 p-6 md:grid-cols-[1fr_1.2fr] md:p-10 dark:bg-slate-800" style={{ animationDelay: `${i * 80}ms` }}>
-              <div>
-                <h3 className="text-2xl font-extrabold text-slate-900 md:text-3xl dark:text-white">
-                  <Link href={trackPath(t)} className="hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-700">
-                    {t.name}
-                  </Link>
+      {/* چهار مسیر: هر مسیر یک بخش با لنگر #<slug مسیر> و کارت‌های استاندارد دوره‌ها */}
+      <section className="px-4 py-16 md:px-8 md:py-24">
+        <div className="mx-auto max-w-6xl">
+          <h2 className="text-3xl font-extrabold text-slate-900 dark:text-white md:text-4xl">{p.tracksHeading}</h2>
+          <p className="mt-6 max-w-3xl text-lg leading-9 text-slate-800 dark:text-slate-200">{tracksLead}</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            {TRAINING_TRACKS.map((t) => (
+              <a key={t.id} href={`#${t.slug}`} className={anchorButton}>
+                {t.name}
+              </a>
+            ))}
+            <Link href={COURSES_CATALOG_PATH} className={darkButton}>
+              همه‌ی دوره‌های سایت را ببینید
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+
+          {TRAINING_TRACKS.map((t) => {
+            const cards = published.filter((k) => k.track === t.slug);
+            return (
+              <section key={t.id} id={t.slug} aria-labelledby={`track-${t.slug}`} className="mt-20 scroll-mt-28 md:mt-28">
+                <h3 id={`track-${t.slug}`} className="text-2xl font-extrabold text-slate-900 md:text-4xl dark:text-white">
+                  {t.name}
                 </h3>
-                <p className="mt-2 text-lg font-semibold text-brand-700 dark:text-brand-300">{t.headline}</p>
-                <p className="mt-4 text-base leading-8 text-slate-800 dark:text-slate-200">{t.goal}</p>
+                <p className="mt-3 text-xl font-bold text-[#0F4C81] dark:text-brand-200">{t.headline}</p>
+                <p className="mt-4 max-w-3xl text-base leading-8 text-slate-800 dark:text-slate-200">{t.goal}</p>
                 <p className="mt-4 text-base text-slate-800 dark:text-slate-200">
                   <span className="text-3xl font-extrabold text-slate-900 dark:text-white">{fa(t.totalHours)}</span> ساعت در {fa(t.courseIds.length)} دوره
                 </p>
-              </div>
-              <ul className="space-y-3 self-center">
-                {coursesOf(t).map((c) => (
-                  <li key={c.id} className="flex items-baseline justify-between gap-4 text-base leading-7 text-slate-900 dark:text-white">
-                    <Link href={`${trackPath(t)}#course-${c.id}`} className="font-semibold hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">
-                      {c.title}
-                    </Link>
-                    <span className="shrink-0 text-slate-800 dark:text-slate-200">{fa(c.hours)} ساعت</span>
-                  </li>
-                ))}
-              </ul>
-            </article>
-          ))}
+                {cards.length > 0 ? (
+                  <ul className="mt-10 grid gap-8 lg:grid-cols-2 xl:grid-cols-3">
+                    {cards.map((k, i) => (
+                      <CourseCard key={k.id} course={k} index={i} heading="h4" />
+                    ))}
+                  </ul>
+                ) : (
+                  // اگر دیتابیس در دسترس نباشد، فهرست عنوان‌ها از داده‌ی بسته
+                  <ul className="mt-8 space-y-3">
+                    {coursesOf(t).map((c) => (
+                      <li key={c.id} className="flex items-baseline justify-between gap-4 text-base leading-7 text-slate-900 dark:text-white">
+                        <span className="font-semibold">{c.title}</span>
+                        <span className="shrink-0 text-slate-800 dark:text-slate-200">{fa(c.hours)} ساعت</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            );
+          })}
+
+          {mod && (
+            <section aria-labelledby="industry-module" className="mt-20 rounded-3xl bg-brand-50 p-7 md:mt-28 md:p-10 dark:bg-slate-900">
+              <h3 id="industry-module" className="text-xl font-extrabold text-slate-900 md:text-2xl dark:text-white">
+                {mod.title}
+              </h3>
+              <p className="mt-3 text-base font-bold text-[#0F4C81] dark:text-brand-200">{fa(mod.hours)} ساعت، قابل افزودن به هر دوره</p>
+              <p className="mt-4 max-w-3xl text-base leading-8 text-slate-800 dark:text-slate-200">{mod.goal}</p>
+              <a href={mod.pdf} download className={`mt-8 ${darkButton}`}>
+                <Download className="h-4 w-4" aria-hidden="true" />
+                {packageProgram.pdfButton}
+              </a>
+            </section>
+          )}
         </div>
       </section>
 

@@ -62,38 +62,21 @@ export const trainingPackage = {
   },
 };
 
-export const getTrack = (slug: string): TrainingTrack | undefined => TRAINING_TRACKS.find((t) => t.slug === slug);
-export const trackPath = (t: TrainingTrack) => `${HUB_PATH}/${t.slug}`;
+// صفحه‌های مسیر و صفحه‌های تکی بسته برداشته شده‌اند (ریدایرکت ۳۰۱ در next.config.js):
+// هر مسیر حالا بخشی از همین صفحه با لنگر #<slug مسیر> است و هر دوره صفحه‌ی خودش را در سیستم عادی دوره‌ها دارد.
+export const trackPath = (t: TrainingTrack) => `${HUB_PATH}#${t.slug}`;
 export const coursesOf = (t: TrainingTrack): TrainingCourse[] =>
   t.courseIds.map((id) => TRAINING_COURSES.find((c) => c.id === id)).filter((c): c is TrainingCourse => !!c);
 export const industryModule = () => TRAINING_COURSES.find((c) => c.trackId === 0);
-// هر ۱۴ دوره‌ی بسته صفحه‌ی مستقل دارند؛ ماژول صنعتی اختیاری (trackId صفر) صفحه‌ی جدا ندارد.
+// ۱۴ دوره‌ی اصلی؛ ماژول صنعتی اختیاری (trackId صفر) دوره‌ی مستقل در سیستم دوره‌ها نیست.
 export const hasStandalonePage = (c: TrainingCourse) => c.trackId !== 0;
 export const trackOfCourse = (c: TrainingCourse) => TRAINING_TRACKS.find((t) => t.id === c.trackId);
-export const coursePath = (c: TrainingCourse) => {
-  const t = trackOfCourse(c);
-  return t ? `${HUB_PATH}/${t.slug}/${c.slug}` : HUB_PATH;
-};
-export const getStandaloneCourse = (trackSlug: string, courseSlug: string): TrainingCourse | undefined =>
-  TRAINING_COURSES.find((c) => hasStandalonePage(c) && c.slug === courseSlug && trackOfCourse(c)?.slug === trackSlug);
-export const courseAnchor = (c: TrainingCourse) => `course-${c.id}`;
-// دوره‌ی قبل و بعد در همان مسیر (برای دکمه‌های پیمایش صفحه‌ی دوره)
-export function courseNeighbours(c: TrainingCourse): { prev?: TrainingCourse; next?: TrainingCourse } {
-  const t = trackOfCourse(c);
-  if (!t) return {};
-  const list = coursesOf(t);
-  const i = list.findIndex((x) => x.id === c.id);
-  return { prev: i > 0 ? list[i - 1] : undefined, next: i >= 0 && i < list.length - 1 ? list[i + 1] : undefined };
-}
+export const coursePath = (c: TrainingCourse) => `/services/courses/${c.slug}`;
 
 export const fa = (n: number) => n.toLocaleString("fa-IR");
 
-export function trainingCourseMarkdown(trackSlug: string, courseSlug: string): string | null {
-  const c = getStandaloneCourse(trackSlug, courseSlug);
-  if (!c) return null;
-  const t = getTrack(trackSlug);
-  return mdJoin([courseMarkdown(c, 1), t && mdLink(`همه‌ی دوره‌های ${t.name}`, trackPath(t))]);
-}
+// نسخه‌ی Markdown یک دوره برای llms-full.txt (همان محتوای ردیف دوره در جدول courses)
+export const packageCourseMarkdown = (c: TrainingCourse) => mdJoin([courseMarkdown(c, 1), mdLink("همه‌ی دوره‌های بسته", HUB_PATH)]);
 
 function courseMarkdown(c: TrainingCourse, level: number) {
   const k = COURSE_COPY[c.id];
@@ -121,34 +104,21 @@ function courseMarkdown(c: TrainingCourse, level: number) {
 
 export function trainingPackageMarkdown() {
   const p = trainingPackage;
+  const mod = industryModule();
   return mdJoin([
     mdHeading(1, p.hero.title),
     p.hero.lead,
     mdHeading(2, p.tracksHeading),
-    mdList(
-      TRAINING_TRACKS.map(
-        (t) => `${mdLink(t.name, trackPath(t))}: ${t.goal} (${fa(t.totalHours)} ساعت، ${fa(t.courseIds.length)} دوره)`,
-      ),
-    ),
+    ...TRAINING_TRACKS.flatMap((t) => [
+      mdHeading(3, `${t.name}: ${t.headline}`),
+      `${t.goal} (${fa(t.totalHours)} ساعت، ${fa(t.courseIds.length)} دوره)`,
+      mdList(coursesOf(t).map((c) => `${mdLink(c.title, coursePath(c))} (${fa(c.hours)} ساعت)`)),
+    ]),
+    mod && `${mod.title}؛ ${fa(mod.hours)} ساعت، قابل افزودن به هر دوره. ${mdLink("سرفصل ماژول (PDF)", mod.pdf)}`,
     mdHeading(2, p.pathsHeading),
     mdList(TRAINING_PATHS.map((x) => `${x.name}: ${x.courses}، ${fa(x.hours)} ساعت`)),
     mdLink("دانلود سرفصل کامل بسته (PDF)", TRAINING_FULL_PDF),
     mdHeading(2, p.faqHeading),
     mdFaq(p.faqs),
-  ]);
-}
-
-export function trainingTrackMarkdown(slug: string): string | null {
-  const t = getTrack(slug);
-  if (!t) return null;
-  const mod = industryModule();
-  return mdJoin([
-    mdHeading(1, `${t.name}: ${t.headline}`),
-    `${t.goal}`,
-    `**مخاطب:** ${t.audience}`,
-    `**مجموع:** ${fa(t.totalHours)} ساعت در ${fa(t.courseIds.length)} دوره`,
-    ...coursesOf(t).map((c) => courseMarkdown(c, 2)),
-    mod && `ماژول اختیاری قابل افزودن: ${mod.title}`,
-    mdLink("همه‌ی مسیرهای بسته", HUB_PATH),
   ]);
 }

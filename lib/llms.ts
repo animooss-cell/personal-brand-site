@@ -29,14 +29,13 @@ import {
   HUB_PATH as TRAINING_HUB_PATH,
   coursePath as trainingCoursePath,
   hasStandalonePage,
-  trackOfCourse,
-  trainingCourseMarkdown,
+  packageCourseMarkdown,
   trainingPackage,
   trainingPackageMarkdown,
 } from "@/lib/content/training/package";
 import { TRAINING_COURSES } from "@/lib/content/training/package-data";
 
-// ۱۴ دوره‌ی بسته که صفحه‌ی مستقل دارند
+// ۱۴ دوره‌ی بسته؛ صفحه‌ی هرکدام در سیستم عادی دوره‌ها است (/services/courses/<slug>)
 const PACKAGE_COURSES = TRAINING_COURSES.filter(hasStandalonePage);
 import { aboutMarkdown, getAboutPageData } from "@/lib/about";
 import { COURSES_CATALOG_PATH, coursesCatalog, coursesCatalogMarkdown } from "@/lib/content/courses-catalog";
@@ -168,7 +167,7 @@ export async function buildLlmsFullTxt() {
     { path: aiContentGeneration.path, md: aiContentGenerationMarkdown() },
     { path: corporateAiTraining.path, md: corporateAiTrainingMarkdown() },
     { path: TRAINING_HUB_PATH, md: trainingPackageMarkdown() },
-    ...PACKAGE_COURSES.map((c) => ({ path: trainingCoursePath(c), md: trainingCourseMarkdown(trackOfCourse(c)?.slug ?? "", c.slug) ?? "" })),
+    ...PACKAGE_COURSES.map((c) => ({ path: trainingCoursePath(c), md: packageCourseMarkdown(c) })),
     { path: COURSES_CATALOG_PATH, md: coursesCatalogMarkdown(courses) },
     { path: "/case-studies", md: caseStudiesHubMarkdown() },
     ...(await Promise.all(

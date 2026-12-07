@@ -1,9 +1,9 @@
-import Image from "next/image";
 import type { TrainingCourse } from "@/lib/content/training/package-data";
 import { HEX, TRACK_GROUND } from "@/components/training/palette";
 
 // تصویر شاخص هر دوره‌ی بسته: زمینه به رنگ هویت مسیر، عنوان دوره و aiabed.ir به‌صورت متن واقعی SVG با فونت Vazirmatn،
-// و یک نقش تخت که از سرفصل یا خروجی همان دوره آمده است. با prop `image` می‌شود عکس یا PNG واقعی را جایگزین کرد.
+// و یک نقش تخت که از سرفصل یا خروجی همان دوره آمده است. scripts/export-course-images.tsx نسخه‌ی wide را به PNG
+// (public/images/courses/package/<slug>.png) تبدیل می‌کند؛ همان تصویری که ستون image دوره در جدول courses دارد.
 
 type Pal = {
   bg: string;
@@ -15,8 +15,7 @@ type Pal = {
   panel: string;
 };
 
-// inverse: برای وقتی تصویر روی زمینه‌ای به همان رنگ مسیر می‌نشیند (هیروی صفحه‌ی دوره)؛ زمینه‌ی تصویر یک پله عوض می‌شود.
-function palette(trackSlug: string, inverse = false): Pal {
+function palette(trackSlug: string): Pal {
   const dark = (bg: string, panel: string): Pal => ({
     bg,
     title: HEX.white,
@@ -28,23 +27,21 @@ function palette(trackSlug: string, inverse = false): Pal {
   });
   switch (TRACK_GROUND[trackSlug]) {
     case "blue":
-      return inverse ? dark(HEX.ink, HEX.blue) : dark(HEX.blue, HEX.ink);
+      return dark(HEX.blue, HEX.ink);
     case "forest":
-      return inverse
-        ? dark(HEX.green900, HEX.green800)
-        : dark(HEX.green800, HEX.green900);
+      return dark(HEX.green800, HEX.green900);
     case "mintTrack":
       return {
-        bg: inverse ? HEX.white : HEX.green50,
+        bg: HEX.green50,
         title: HEX.blue,
         site: HEX.green800,
         fg: HEX.blue,
         soft: HEX.green200,
         accent: HEX.green,
-        panel: inverse ? HEX.green50 : HEX.white,
+        panel: HEX.white,
       };
     default:
-      return inverse ? dark(HEX.blue, HEX.ink) : dark(HEX.ink, HEX.blue);
+      return dark(HEX.ink, HEX.blue);
   }
 }
 
@@ -743,15 +740,7 @@ export const courseArtAlt = (c: TrainingCourse) =>
 type Props = {
   course: TrainingCourse;
   trackSlug: string;
-  image?: string;
-  alt?: string;
-  sizes?: string;
-  priority?: boolean;
   className?: string;
-  // زمینه‌ی تصویر یک پله عوض شود (برای نشستن روی زمینه‌ی هم‌رنگ مسیر)
-  inverse?: boolean;
-  // بدون عنوان روی تصویر؛ برای جایی که عنوان کنار تصویر به‌صورت H1 آمده است
-  bare?: boolean;
   // قاب ۱۶:۹ برای تصویر شاخص دوره در سیستم عادی دوره‌ها (کارت و صفحه‌ی /services/courses/[slug])
   wide?: boolean;
 };
@@ -759,80 +748,60 @@ type Props = {
 export default function CourseArt({
   course,
   trackSlug,
-  image,
-  alt,
-  sizes = "(min-width: 1024px) 50vw, 100vw",
-  priority,
   className = "",
-  inverse = false,
-  bare = false,
   wide = false,
 }: Props) {
-  const label = alt ?? courseArtAlt(course);
-  const p = palette(trackSlug, inverse);
+  const label = courseArtAlt(course);
+  const p = palette(trackSlug);
   const motif = MOTIFS[course.id];
   const lines = wrap(course.title, wide ? 34 : 24);
   // قاب ۱۶:۹ همان نقش و عنوان را دارد؛ نقش کمی به راست می‌رود تا در میانه‌ی قاب پهن بنشیند
   const W = wide ? 854 : 640;
-  const motifShift = wide ? "translate(107 0)" : bare ? "translate(0 -70)" : undefined;
+  const motifShift = wide ? "translate(107 0)" : undefined;
   return (
-    <div className={`relative ${wide ? "aspect-video" : "aspect-[4/3]"} overflow-hidden ${className}`}>
-      {image ? (
-        <Image
-          src={image}
-          alt={label}
-          fill
-          sizes={sizes}
-          priority={priority}
-          className="object-cover"
-        />
-      ) : (
-        <svg
-          viewBox={`0 0 ${W} 480`}
-          role="img"
-          aria-label={label}
-          className="absolute inset-0 h-full w-full"
-          preserveAspectRatio="xMidYMid slice"
+    <div
+      className={`relative ${wide ? "aspect-video" : "aspect-[4/3]"} overflow-hidden ${className}`}
+    >
+      <svg
+        viewBox={`0 0 ${W} 480`}
+        role="img"
+        aria-label={label}
+        className="absolute inset-0 h-full w-full"
+        preserveAspectRatio="xMidYMid slice"
+      >
+        <rect width={W} height="480" fill={p.bg} />
+        <g
+          fontFamily="var(--font-vazirmatn), Tahoma, sans-serif"
+          direction="rtl"
+          textAnchor="start"
         >
-          <rect width={W} height="480" fill={p.bg} />
-          {!bare && (
-            <g
-              fontFamily="var(--font-vazirmatn), Tahoma, sans-serif"
-              direction="rtl"
-              textAnchor="start"
+          {lines.map((l, i) => (
+            <text
+              key={i}
+              x={W - 40}
+              y={70 + i * 44}
+              fontSize="32"
+              fontWeight="900"
+              fill={p.title}
             >
-              {lines.map((l, i) => (
-                <text
-                  key={i}
-                  x={W - 40}
-                  y={70 + i * 44}
-                  fontSize="32"
-                  fontWeight="900"
-                  fill={p.title}
-                >
-                  {l}
-                </text>
-              ))}
-            </g>
-          )}
-          {/* بدون عنوان، نقش در میانه‌ی قاب می‌نشیند */}
-          <g transform={motifShift}>
-            {motif?.draw(p)}
-          </g>
-          <text
-            x="40"
-            y="458"
-            fontFamily="var(--font-vazirmatn), Tahoma, sans-serif"
-            fontSize="18"
-            fontWeight="700"
-            fill={p.site}
-            direction="ltr"
-            textAnchor="start"
-          >
-            aiabed.ir
-          </text>
-        </svg>
-      )}
+              {l}
+            </text>
+          ))}
+        </g>
+        <g transform={motifShift}>{motif?.draw(p)}</g>
+        <text
+          x="40"
+          y="458"
+          fontFamily="var(--font-vazirmatn), Tahoma, sans-serif"
+          fontSize="18"
+          fontWeight="700"
+          fill={p.site}
+          direction="ltr"
+          textAnchor="start"
+        >
+          aiabed.ir
+        </text>
+      </svg>
     </div>
   );
 }

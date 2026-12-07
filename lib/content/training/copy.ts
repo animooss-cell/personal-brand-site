@@ -1,16 +1,6 @@
-// لایه‌ی متن بخش دوره‌ها: برچسب دکمه‌ها، حقایق ثابت و متن معرفی ۱۴ دوره‌ی بسته.
+// لایه‌ی متن ۱۴ دوره‌ی بسته: حقایق ثابت، عنوان بخش‌های محتوای هر دوره و متن معرفی.
+// scripts/build-package-courses.ts از همین فایل محتوای ردیف‌های جدول courses را می‌سازد.
 // هر جمله‌ی متن دوره‌ها از هدف، خروجی، سرفصل یا تمرین همان دوره در package-data.ts آمده است؛ بدون آمار و بدون قول نتیجه‌ی عددی.
-
-// متن دکمه‌ها؛ همه فعل‌محور و هم‌نام در همه‌ی صفحه‌ها
-export const TRAINING_BUTTONS = {
-  viewSyllabus: "سرفصل کامل را ببینید",
-  requestCourse: "این دوره را برای تیمم می‌خواهم",
-  downloadPdf: "سرفصل را دانلود کنید (PDF)",
-  prevCourse: "دوره‌ی قبل",
-  nextCourse: "دوره‌ی بعد",
-  trackCourses: (trackName: string) => `همه‌ی دوره‌های ${trackName} را ببینید`,
-  packageHub: "بسته‌ی کامل را ببینید",
-};
 
 // حقایق ثابت همه‌ی دوره‌های بسته
 export const TRAINING_FACTS = {
@@ -20,20 +10,15 @@ export const TRAINING_FACTS = {
   delivered: "برگزار شده",
 };
 
-// عنوان بخش‌های صفحه‌ی هر دوره
+// عنوان بخش‌های محتوای هر دوره (ستون content در جدول courses)
 export const COURSE_PAGE_SECTIONS = {
-  facts: "مشخصات دوره",
   benefits: "نتیجه برای کار شما",
   audience: "مخاطب و پیش‌نیاز",
-  audienceLabel: "مخاطب",
   prereqLabel: "پیش‌نیاز",
   outputs: "در پایان دوره چه دارید",
   sessions: "سرفصل جلسه‌به‌جلسه",
   session: (n: string) => `جلسه ${n}`,
   exercise: "تمرین",
-  cta: "این دوره را برای تیم خودتان می‌خواهید؟",
-  ctaText: "تعداد شرکت‌کنندگان و هدف‌تان را بگویید تا زمان و قالب برگزاری را مشخص کنیم.",
-  nav: "دوره‌های دیگر همین مسیر",
 };
 
 export type CourseCopy = {
@@ -205,4 +190,3 @@ export const COURSE_COPY: Record<number, CourseCopy> = {
   },
 };
 
-export const courseCopy = (id: number): CourseCopy | undefined => COURSE_COPY[id];

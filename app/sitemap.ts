@@ -6,8 +6,7 @@ import { BLOG_ARTICLE_CATEGORIES, NEWS_CATEGORY } from "@/lib/categories";
 import { isBrokenSlug } from "@/lib/slug";
 import { COURSES_CATALOG_PATH } from "@/lib/content/courses-catalog";
 import { CASE_STUDIES, CASE_STUDIES_HUB, caseStudyUrl } from "@/lib/case-studies";
-import { HUB_PATH as TRAINING_HUB_PATH, trackPath as trainingTrackPath, coursePath as trainingCoursePath, hasStandalonePage } from "@/lib/content/training/package";
-import { TRAINING_COURSES, TRAINING_TRACKS } from "@/lib/content/training/package-data";
+import { HUB_PATH as TRAINING_HUB_PATH } from "@/lib/content/training/package";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = createClient();
@@ -38,8 +37,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/services/corporate-ai-training`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}${COURSES_CATALOG_PATH}`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_URL}${TRAINING_HUB_PATH}`, changeFrequency: "monthly", priority: 0.7 },
-    ...TRAINING_TRACKS.map((t) => ({ url: `${SITE_URL}${trainingTrackPath(t)}`, changeFrequency: "monthly" as const, priority: 0.7 })),
-    ...TRAINING_COURSES.filter(hasStandalonePage).map((c) => ({ url: `${SITE_URL}${trainingCoursePath(c)}`, changeFrequency: "monthly" as const, priority: 0.6 })),
+    // صفحه‌های مسیر و صفحه‌های تکی بسته برداشته شده‌اند؛ ۱۴ دوره‌ی بسته از جدول courses پایین همین فایل می‌آیند.
     { url: `${SITE_URL}${CASE_STUDIES_HUB.path}`, changeFrequency: "monthly", priority: 0.7 },
     ...CASE_STUDIES.map((c) => ({ url: caseStudyUrl(c.slug), changeFrequency: "monthly" as const, priority: 0.7 })),
     { url: `${SITE_URL}/blog`, changeFrequency: "daily", priority: 0.8 },

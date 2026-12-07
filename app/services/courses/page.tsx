@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowLeft, ArrowDown } from "lucide-react";
 import TrainingArt, { TRACK_ART } from "@/components/training/TrainingArt";
 import { SITE_URL } from "@/lib/site";
 import { getPublishedCourses } from "@/lib/data";
 import { buildBreadcrumbJsonLd, serializeJsonLd } from "@/lib/post-content";
 import { fa } from "@/lib/content/training/package";
-import { PACKAGE_PATH, coursePagePath, coursesCatalog as c, packageTracks, toPersianDigits } from "@/lib/content/courses-catalog";
-import { isPackageCourse, packageProgram, packageTrackName } from "@/lib/content/training/program";
-import PackageLabel from "@/components/training/PackageLabel";
+import { PACKAGE_PATH, coursePagePath, coursesCatalog as c, packageTracks } from "@/lib/content/courses-catalog";
+import CourseCard from "@/components/CourseCard";
 
 // فهرست دوره‌ها. دوره‌های آماده از Supabase می‌آیند و هر ۵ دقیقه تازه می‌شوند؛ صفحه پارامتر پویا ندارد.
 export const revalidate = 300;
@@ -40,12 +38,11 @@ const lightButton =
 const lightLink =
   "inline-flex min-h-12 items-center gap-2 py-3 text-lg font-bold text-white underline decoration-2 underline-offset-8 hover:decoration-brand-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
 
-// stacked: عنوان بالای مقدار، برای کارت‌های باریک
-function Facts({ items, dark = false, stacked = false }: { items: { label: string; value: string }[]; dark?: boolean; stacked?: boolean }) {
+function Facts({ items, dark = false }: { items: { label: string; value: string }[]; dark?: boolean }) {
   return (
-    <dl className={`grid gap-4 text-base leading-7 ${stacked ? "" : "md:text-lg md:leading-8"}`}>
+    <dl className="grid gap-4 text-base leading-7 md:text-lg md:leading-8">
       {items.map((i) => (
-        <div key={i.label} className={stacked ? "grid gap-1" : "grid grid-cols-[7.5rem_1fr] gap-4 md:grid-cols-[9rem_1fr]"}>
+        <div key={i.label} className="grid grid-cols-[7.5rem_1fr] gap-4 md:grid-cols-[9rem_1fr]">
           <dt className={`font-bold ${dark ? "text-white" : "text-slate-900 dark:text-white"}`}>{i.label}</dt>
           <dd className={dark ? "text-slate-200" : "text-slate-800 dark:text-slate-200"}>{i.value}</dd>
         </div>
@@ -133,41 +130,7 @@ export default async function CoursesCatalogPage() {
           {courses.length > 0 ? (
             <ul className="mt-16 grid gap-8 lg:grid-cols-2 xl:grid-cols-3">
               {courses.map((k, i) => (
-                <li
-                  key={k.id}
-                  className="fade-in-up group flex flex-col overflow-hidden rounded-[2rem] bg-brand-50 md:grid md:grid-cols-[1fr_1.3fr] lg:flex lg:flex-col transition-transform duration-300 hover:-translate-y-1 motion-reduce:transform-none dark:bg-slate-900"
-                  style={{ animationDelay: `${(i % 3) * 80}ms` }}
-                >
-                  {k.image && (
-                    <div className="relative aspect-[16/9] overflow-hidden md:aspect-auto md:min-h-full lg:aspect-[16/9] lg:min-h-0">
-                      <Image
-                        src={k.image}
-                        alt=""
-                        fill
-                        sizes="(min-width: 1280px) 368px, (min-width: 1024px) 50vw, (min-width: 768px) 40vw, 100vw"
-                        className="object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transform-none"
-                      />
-                    </div>
-                  )}
-                  <div className="flex flex-1 flex-col p-7 md:p-8">
-                    <h3 className="text-xl font-black leading-snug text-slate-900 sm:text-2xl dark:text-white">{k.title}</h3>
-                    {isPackageCourse(k) && <PackageLabel trackName={packageTrackName(k.track)} className="mt-4" />}
-                    {k.description && <p className="mt-4 text-base leading-8 text-slate-800 dark:text-slate-200">{k.description}</p>}
-                    <div className="mb-8 mt-6">
-                      <Facts
-                        stacked
-                        items={[
-                          ...(k.duration ? [{ label: l.duration, value: toPersianDigits(k.duration) }] : []),
-                          ...(k.audience ? [{ label: l.audience, value: k.audience }] : []),
-                          { label: l.format, value: isPackageCourse(k) ? packageProgram.format : c.ready.format },
-                        ]}
-                      />
-                    </div>
-                    <Link href={coursePagePath(k.slug)} className={`${darkButton} mt-auto`} aria-label={`${c.ready.button}: ${k.title}`}>
-                      {c.ready.button}
-                    </Link>
-                  </div>
-                </li>
+                <CourseCard key={k.id} course={k} index={i} />
               ))}
             </ul>
           ) : (
