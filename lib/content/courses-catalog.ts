@@ -2,6 +2,7 @@ import { mdHeading, mdJoin, mdLink, mdList } from "@/lib/markdown";
 import type { Course } from "@/lib/types";
 import { TRAINING_COURSES, TRAINING_TRACKS } from "@/lib/content/training/package-data";
 import { HUB_PATH as PACKAGE_PATH, coursesOf, fa, trackPath } from "@/lib/content/training/package";
+import { isPackageCourse, packageProgram, packageTrackName } from "@/lib/content/training/program";
 
 // صفحه‌ی فهرست دوره‌ها (/services/courses). صفحه‌ی HTML، نسخه‌ی Markdown و llms-full هر دو از همین فایل می‌خوانند.
 // عبارت هدف این صفحه «فهرست دوره‌های هوش مصنوعی» است؛ عمداً روی «آموزش هوش مصنوعی در اهواز»
@@ -97,9 +98,11 @@ export function coursesCatalogMarkdown(courses: Course[]) {
               k.description,
               mdList(
                 [
+                  isPackageCourse(k) &&
+                    `**برچسب:** ${[packageProgram.label, packageTrackName(k.track) && packageProgram.trackLabel(packageTrackName(k.track)!)].filter(Boolean).join("، ")}`,
                   k.duration && `**${l.duration}:** ${toPersianDigits(k.duration)}`,
                   k.audience && `**${l.audience}:** ${k.audience}`,
-                  `**${l.format}:** ${c.ready.format}`,
+                  `**${l.format}:** ${isPackageCourse(k) ? packageProgram.format : c.ready.format}`,
                 ].filter((x): x is string => !!x),
               ),
             ]).trim(),

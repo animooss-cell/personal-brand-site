@@ -49,6 +49,11 @@ export type Course = {
   duration: string | null;
   level: string | null;
   status: CourseStatus;
+  // ستون‌های اختیاری دوره‌های «بسته آموزش سازمانی تحول دیجیتال و هوشمندسازی»
+  // (supabase/migration_package_courses.sql). پیش از اجرای آن مایگریشن، یا برای دوره‌های دیگر، خالی‌اند.
+  program?: string | null;
+  track?: string | null;
+  syllabus_pdf?: string | null;
 };
 
 // فرمی که پیام از آن آمده (ستون contacts.source)

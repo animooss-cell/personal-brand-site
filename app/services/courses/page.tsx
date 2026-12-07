@@ -8,6 +8,8 @@ import { getPublishedCourses } from "@/lib/data";
 import { buildBreadcrumbJsonLd, serializeJsonLd } from "@/lib/post-content";
 import { fa } from "@/lib/content/training/package";
 import { PACKAGE_PATH, coursePagePath, coursesCatalog as c, packageTracks, toPersianDigits } from "@/lib/content/courses-catalog";
+import { isPackageCourse, packageProgram, packageTrackName } from "@/lib/content/training/program";
+import PackageLabel from "@/components/training/PackageLabel";
 
 // فهرست دوره‌ها. دوره‌های آماده از Supabase می‌آیند و هر ۵ دقیقه تازه می‌شوند؛ صفحه پارامتر پویا ندارد.
 export const revalidate = 300;
@@ -149,6 +151,7 @@ export default async function CoursesCatalogPage() {
                   )}
                   <div className="flex flex-1 flex-col p-7 md:p-8">
                     <h3 className="text-xl font-black leading-snug text-slate-900 sm:text-2xl dark:text-white">{k.title}</h3>
+                    {isPackageCourse(k) && <PackageLabel trackName={packageTrackName(k.track)} className="mt-4" />}
                     {k.description && <p className="mt-4 text-base leading-8 text-slate-800 dark:text-slate-200">{k.description}</p>}
                     <div className="mb-8 mt-6">
                       <Facts
@@ -156,7 +159,7 @@ export default async function CoursesCatalogPage() {
                         items={[
                           ...(k.duration ? [{ label: l.duration, value: toPersianDigits(k.duration) }] : []),
                           ...(k.audience ? [{ label: l.audience, value: k.audience }] : []),
-                          { label: l.format, value: c.ready.format },
+                          { label: l.format, value: isPackageCourse(k) ? packageProgram.format : c.ready.format },
                         ]}
                       />
                     </div>

@@ -2,6 +2,7 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { createStaticClient } from "@/lib/supabase/static";
 import { SiteSettings, AboutContent, ServiceCard, Course, Post, Download } from "@/lib/types";
+import { PACKAGE_PROGRAM } from "@/lib/content/training/program";
 import { BLOG_ARTICLE_CATEGORIES, NEWS_CATEGORY } from "@/lib/categories";
 
 export const BLOG_PAGE_SIZE = 12;
@@ -188,6 +189,11 @@ export const getPublishedCourses = cache(async (): Promise<Course[]> => {
     .order("position");
   return (data ?? []) as Course[];
 });
+
+// دوره‌های عمومی: همه‌ی دوره‌های منتشرشده به‌جز دوره‌های «بسته آموزش سازمانی تحول دیجیتال و هوشمندسازی».
+// خانه، /services و /services/ai-training-ahvaz همین را نشان می‌دهند تا با ورود ۱۴ دوره‌ی بسته تغییر نکنند؛
+// آن دوره‌ها فقط در /services/courses و صفحه‌ی بسته فهرست می‌شوند.
+export const getGeneralCourses = cache(async (): Promise<Course[]> => (await getPublishedCourses()).filter((c) => c.program !== PACKAGE_PROGRAM));
 
 export const getCourseBySlug = cache(async (slug: string): Promise<Course | null> => {
   const supabase = createClient();
