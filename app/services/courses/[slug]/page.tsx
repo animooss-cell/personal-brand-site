@@ -7,6 +7,8 @@ import { getCourseBySlug } from "@/lib/data";
 import { personRef } from "@/lib/schema";
 import { caseStudyPath, getCaseStudyForCourse } from "@/lib/case-studies";
 import { SITE_URL } from "@/lib/site";
+import { markCourseLabels } from "@/lib/course-prose";
+import "./course-prose.css";
 import PackageLabel from "@/components/training/PackageLabel";
 import { isPackageCourse, packageProgram, packageTrackName } from "@/lib/content/training/program";
 import {
@@ -216,7 +218,7 @@ export default async function CourseDetailPage({ params }: { params: { slug: str
           </div>
         )}
 
-        <div className="prose-content" dir="rtl" dangerouslySetInnerHTML={{ __html: normalizedContent }} />
+        <div className="prose-content course-prose" dir="rtl" dangerouslySetInnerHTML={{ __html: markCourseLabels(normalizedContent) }} />
 
         {caseStudy && (
           <div className="mt-10 rounded-2xl bg-brand-50/60 p-6 text-base leading-8 text-slate-600 dark:bg-brand-900/20 dark:text-slate-300">

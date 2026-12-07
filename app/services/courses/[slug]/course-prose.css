@@ -1,0 +1,89 @@
+/* رنگ نوشتار محتوای صفحه‌ی دوره (/services/courses/[slug]). همه‌ی قاعده‌ها فقط زیر .course-prose هستند،
+   کلاسی که تنها روی div محتوای همین صفحه کنار .prose-content نشسته است؛ .prose-content بلاگ و صفحه‌های دیگر دست نمی‌خورد.
+   «body» اول انتخابگرها برای این است که از قاعده‌های .dark .prose-content در globals.css (هم‌وزن) پیش بیفتد.
+   رنگ‌های برند همان مقیاس tailwind.config هستند. accent-teal (فقط لینک) و accent-amber (فقط «تمرین:» و mark)
+   دو توکن مکمل‌اند که فقط همین‌جا تعریف و استفاده می‌شوند. سبز اصلی #00C389 هرگز رنگ متن نیست؛ فقط زیرخط لینک در حالت تاریک.
+   کنتراست همه‌ی جفت‌ها: node scripts/course-prose-contrast.mjs */
+
+.prose-content.course-prose {
+  --cp-h2: #0f4c81; /* brand-dark */
+  --cp-h3: #004e37; /* brand-800 */
+  --cp-body: #334155;
+  --cp-label: #007553; /* brand-700 */
+  --cp-marker: #009c6e; /* brand-600 */
+  --accent-teal: #0b6b75;
+  --cp-link-hover: #004e37; /* brand-800 */
+  /* زیرخط لینک: روی زمینه‌ی روشن brand-600 (۳٫۳۶)، چون #00C389 روی #FAFAF9 فقط ۲٫۱۹ است */
+  --cp-underline: #009c6e;
+  --accent-amber: #9a4a07;
+  --cp-mark-bg: #fde9c8;
+  --cp-mark-fg: #0a2540;
+}
+
+.dark .prose-content.course-prose {
+  --cp-h2: #66e0b3; /* brand-300 */
+  --cp-h3: #99ebcc; /* brand-200 */
+  --cp-body: #cbd5e1;
+  --cp-label: #33d69c; /* brand-400 */
+  --cp-marker: #33d69c; /* brand-400 */
+  --accent-teal: #7dd3db;
+  --cp-link-hover: #99ebcc; /* brand-200 */
+  --cp-underline: #00c389; /* brand-500، فقط زیرخط (۸٫۸۱) */
+  --accent-amber: #fbbf6a;
+  --cp-mark-bg: rgba(251, 191, 106, 0.18);
+  --cp-mark-fg: #fbbf6a;
+}
+
+body .prose-content.course-prose {
+  color: var(--cp-body);
+}
+
+/* تیتر بخش‌ها */
+body .prose-content.course-prose h2 {
+  color: var(--cp-h2);
+}
+
+/* جلسه‌ها و پرسش‌ها (پرسش بسته و باز آکاردئون یک رنگ دارند) */
+body .prose-content.course-prose h3,
+body .prose-content.course-prose .faq-q h3,
+body .prose-content.course-prose .faq-item[open] .faq-q h3 {
+  color: var(--cp-h3);
+}
+
+/* نشانه‌ی فهرست */
+body .prose-content.course-prose li::marker {
+  color: var(--cp-marker);
+}
+
+/* برچسب اول جمله، مثل «پیش‌نیاز:» یا «وضعیت:» (کلاس را lib/course-prose.ts فقط به strong اول پاراگراف می‌دهد) */
+body .prose-content.course-prose .course-label {
+  color: var(--cp-label);
+  font-weight: 700;
+}
+
+/* برچسب «تمرین:»؛ کهربایی فقط همین‌جا و در mark */
+body .prose-content.course-prose .course-exercise {
+  color: var(--accent-amber);
+  font-weight: 700;
+}
+
+/* لینک‌ها؛ فیروزه‌ای فقط همین‌جا */
+body .prose-content.course-prose a {
+  color: var(--accent-teal);
+  text-decoration-line: underline;
+  text-decoration-color: var(--cp-underline);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+
+body .prose-content.course-prose a:hover {
+  color: var(--cp-link-hover);
+}
+
+/* جمله‌ی کلیدی */
+body .prose-content.course-prose mark {
+  background-color: var(--cp-mark-bg);
+  color: var(--cp-mark-fg);
+  border-radius: 0.2em;
+  padding: 0 0.15em;
+}
