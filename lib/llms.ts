@@ -25,7 +25,19 @@ import { aiGrowthConsulting, aiGrowthConsultingMarkdown } from "@/lib/content/se
 import { aiTrainingAhvaz, aiTrainingAhvazMarkdown } from "@/lib/content/services/ai-training-ahvaz";
 import { aiContentGeneration, aiContentGenerationMarkdown } from "@/lib/content/services/ai-content-generation";
 import { corporateAiTraining, corporateAiTrainingMarkdown } from "@/lib/content/services/corporate-ai-training";
-import { HUB_PATH as TRAINING_HUB_PATH, trainingPackage, trainingPackageMarkdown } from "@/lib/content/training/package";
+import {
+  HUB_PATH as TRAINING_HUB_PATH,
+  coursePath as trainingCoursePath,
+  hasStandalonePage,
+  trackOfCourse,
+  trainingCourseMarkdown,
+  trainingPackage,
+  trainingPackageMarkdown,
+} from "@/lib/content/training/package";
+import { TRAINING_COURSES } from "@/lib/content/training/package-data";
+
+// ۱۴ دوره‌ی بسته که صفحه‌ی مستقل دارند
+const PACKAGE_COURSES = TRAINING_COURSES.filter(hasStandalonePage);
 import { aboutMarkdown, getAboutPageData } from "@/lib/about";
 import { COURSES_CATALOG_PATH, coursesCatalog, coursesCatalogMarkdown } from "@/lib/content/courses-catalog";
 import { getCourseBySlug, getPublishedCourses } from "@/lib/data";
@@ -97,6 +109,9 @@ ${list(RECORD_FA)}
 ### خدمات
 ${list(SERVICES.map((s) => `${s.fa}: ${url(s.path)}`))}
 
+### دوره‌های ${trainingPackage.name}
+${list(PACKAGE_COURSES.map((c) => `${c.title}: ${url(trainingCoursePath(c))}`))}
+
 ### مخاطبان
 ${AUDIENCE_FA}
 
@@ -120,6 +135,9 @@ ${list(RECORD_EN)}
 
 ### Services
 ${list(SERVICES.map((s) => `${s.en}: ${url(s.path)}`))}
+
+### Training package courses (Persian titles)
+${list(PACKAGE_COURSES.map((c) => `${c.title}: ${url(trainingCoursePath(c))}`))}
 
 ### Audience
 ${AUDIENCE_EN}
@@ -150,6 +168,7 @@ export async function buildLlmsFullTxt() {
     { path: aiContentGeneration.path, md: aiContentGenerationMarkdown() },
     { path: corporateAiTraining.path, md: corporateAiTrainingMarkdown() },
     { path: TRAINING_HUB_PATH, md: trainingPackageMarkdown() },
+    ...PACKAGE_COURSES.map((c) => ({ path: trainingCoursePath(c), md: trainingCourseMarkdown(trackOfCourse(c)?.slug ?? "", c.slug) ?? "" })),
     { path: COURSES_CATALOG_PATH, md: coursesCatalogMarkdown(courses) },
     { path: "/case-studies", md: caseStudiesHubMarkdown() },
     ...(await Promise.all(

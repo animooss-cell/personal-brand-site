@@ -1,4 +1,5 @@
 import { mdFaq, mdHeading, mdJoin, mdLink, mdList } from "@/lib/markdown";
+import { COURSE_COPY, COURSE_PAGE_SECTIONS, TRAINING_FACTS } from "@/lib/content/training/copy";
 import {
   TRAINING_COURSES,
   TRAINING_FULL_PDF,
@@ -66,9 +67,8 @@ export const trackPath = (t: TrainingTrack) => `${HUB_PATH}/${t.slug}`;
 export const coursesOf = (t: TrainingTrack): TrainingCourse[] =>
   t.courseIds.map((id) => TRAINING_COURSES.find((c) => c.id === id)).filter((c): c is TrainingCourse => !!c);
 export const industryModule = () => TRAINING_COURSES.find((c) => c.trackId === 0);
-// دوره‌هایی که صفحه‌ی مستقل دارند: مهندسی پرامپت (۷)، طراحی و ارزیابی مورد کاربردی (۱۰)، دستیار RAG (۱۲)، ایجنت‌ها (۱۳).
-export const STANDALONE_COURSE_IDS = [7, 10, 12, 13];
-export const hasStandalonePage = (c: TrainingCourse) => STANDALONE_COURSE_IDS.includes(c.id);
+// هر ۱۴ دوره‌ی بسته صفحه‌ی مستقل دارند؛ ماژول صنعتی اختیاری (trackId صفر) صفحه‌ی جدا ندارد.
+export const hasStandalonePage = (c: TrainingCourse) => c.trackId !== 0;
 export const trackOfCourse = (c: TrainingCourse) => TRAINING_TRACKS.find((t) => t.id === c.trackId);
 export const coursePath = (c: TrainingCourse) => {
   const t = trackOfCourse(c);
@@ -77,6 +77,14 @@ export const coursePath = (c: TrainingCourse) => {
 export const getStandaloneCourse = (trackSlug: string, courseSlug: string): TrainingCourse | undefined =>
   TRAINING_COURSES.find((c) => hasStandalonePage(c) && c.slug === courseSlug && trackOfCourse(c)?.slug === trackSlug);
 export const courseAnchor = (c: TrainingCourse) => `course-${c.id}`;
+// دوره‌ی قبل و بعد در همان مسیر (برای دکمه‌های پیمایش صفحه‌ی دوره)
+export function courseNeighbours(c: TrainingCourse): { prev?: TrainingCourse; next?: TrainingCourse } {
+  const t = trackOfCourse(c);
+  if (!t) return {};
+  const list = coursesOf(t);
+  const i = list.findIndex((x) => x.id === c.id);
+  return { prev: i > 0 ? list[i - 1] : undefined, next: i >= 0 && i < list.length - 1 ? list[i + 1] : undefined };
+}
 
 export const fa = (n: number) => n.toLocaleString("fa-IR");
 
@@ -88,8 +96,14 @@ export function trainingCourseMarkdown(trackSlug: string, courseSlug: string): s
 }
 
 function courseMarkdown(c: TrainingCourse, level: number) {
+  const k = COURSE_COPY[c.id];
   return mdJoin([
     mdHeading(level, `${c.title} (${fa(c.hours)} ساعت)`),
+    k && `**${k.tagline}**`,
+    k?.summary,
+    k && `**${TRAINING_FACTS.capacity.label}:** ${TRAINING_FACTS.capacity.value} · **${TRAINING_FACTS.tools.label}:** ${TRAINING_FACTS.tools.value} · **${TRAINING_FACTS.certificate.label}:** ${TRAINING_FACTS.certificate.value}`,
+    k && `**${COURSE_PAGE_SECTIONS.benefits}:**`,
+    k && mdList(k.benefits),
     `**مخاطب:** ${c.audience}`,
     `**پیش‌نیاز:** ${c.prereq}`,
     c.goal,

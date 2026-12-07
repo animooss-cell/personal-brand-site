@@ -1,0 +1,137 @@
+{
+  "_note": "نقش رنگ‌ها در صفحه‌های دوره‌ها و بسته (فقط رنگ‌های برند). components/training/palette.ts کلاس‌ها را از روی همین مقادیر می‌سازد و scripts/training-contrast.mjs کنتراست همه‌ی جفت‌ها را حساب می‌کند.",
+  "colors": {
+    "ink": "#0A2540",
+    "blue": "#0F4C81",
+    "green": "#00C389",
+    "green50": "#E6FAF2",
+    "green100": "#CCF5E6",
+    "green200": "#99EBCC",
+    "green700": "#007553",
+    "green800": "#004E37",
+    "green900": "#00271C",
+    "white": "#FFFFFF"
+  },
+  "grounds": {
+    "canvas": {
+      "label": "زمینه‌ی روشن (سفید)",
+      "bg": "white",
+      "darkBg": "green900",
+      "tone": "light",
+      "darkTone": "dark"
+    },
+    "mint": {
+      "label": "زمینه‌ی نعنایی",
+      "bg": "green50",
+      "darkBg": "ink",
+      "tone": "light",
+      "darkTone": "dark"
+    },
+    "ink": {
+      "label": "مرکب (مسیر مدیران ارشد)",
+      "bg": "ink",
+      "darkBg": "ink",
+      "tone": "dark",
+      "darkTone": "dark"
+    },
+    "blue": {
+      "label": "آبی (مسیر مدیران و سرپرستان)",
+      "bg": "blue",
+      "darkBg": "blue",
+      "tone": "dark",
+      "darkTone": "dark"
+    },
+    "forest": {
+      "label": "سبز تیره ۸۰۰ (مسیر کارشناسان)",
+      "bg": "green800",
+      "darkBg": "green800",
+      "tone": "dark",
+      "darkTone": "dark"
+    },
+    "mintTrack": {
+      "label": "نعنایی با تیتر آبی (مسیر تیم‌های پروژه، در حالت تاریک هم روشن می‌ماند)",
+      "bg": "green50",
+      "darkBg": "green50",
+      "tone": "light",
+      "darkTone": "light"
+    }
+  },
+  "text": {
+    "light": {
+      "heading": {
+        "color": "ink",
+        "alpha": 1
+      },
+      "body": {
+        "color": "ink",
+        "alpha": 0.86
+      },
+      "muted": {
+        "color": "ink",
+        "alpha": 0.72
+      },
+      "accent": {
+        "color": "blue",
+        "alpha": 1
+      }
+    },
+    "dark": {
+      "heading": {
+        "color": "white",
+        "alpha": 1
+      },
+      "body": {
+        "color": "white",
+        "alpha": 0.9
+      },
+      "muted": {
+        "color": "white",
+        "alpha": 0.7
+      },
+      "accent": {
+        "color": "green200",
+        "alpha": 1
+      }
+    }
+  },
+  "buttons": {
+    "light": {
+      "primary": {
+        "bg": "blue",
+        "fg": "white"
+      },
+      "secondary": {
+        "bg": "green100",
+        "fg": "blue",
+        "border": "blue"
+      }
+    },
+    "lightOnMint": {
+      "primary": {
+        "bg": "blue",
+        "fg": "white"
+      },
+      "secondary": {
+        "bg": "white",
+        "fg": "blue",
+        "border": "blue"
+      }
+    },
+    "dark": {
+      "primary": {
+        "bg": "green",
+        "fg": "ink"
+      },
+      "secondary": {
+        "bg": "white",
+        "fg": "ink"
+      }
+    }
+  },
+  "tracks": {
+    "ai-for-senior-managers": "ink",
+    "ai-for-managers-and-heads": "blue",
+    "ai-for-experts": "forest",
+    "ai-project-teams": "mintTrack"
+  }
+}
