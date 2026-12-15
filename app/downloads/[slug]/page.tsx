@@ -11,7 +11,8 @@ import { resourceTypeLabel, resourceSchemaType } from "@/lib/downloadTypes";
 import { optimizeContentImages, serializeJsonLd } from "@/lib/post-content";
 import DownloadFileCard from "@/components/DownloadFileCard";
 
-export const revalidate = 300;
+// صفحه‌ی کم‌تغییر: ISR هر ۱۲ ساعت (بودجه‌ی نوشتن KV؛ docs/perf/cache-images.md)
+export const revalidate = 43200;
 
 // هیچ مسیری در زمان build ساخته نمی‌شود؛ هر صفحه در اولین درخواست ساخته و با ISR (همان revalidate) کش می‌شود.
 // dynamicParams پیش‌فرض (true) می‌ماند تا صفحه‌های تازه‌ی دیتابیس هم بدون build دوباره باز شوند.

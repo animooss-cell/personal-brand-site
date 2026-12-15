@@ -12,7 +12,8 @@ import { getPublishedCourses } from "@/lib/data";
 import TrainingFaq from "@/components/training/TrainingFaq";
 import CourseCard from "@/components/CourseCard";
 
-export const revalidate = 300;
+// صفحه‌ی کم‌تغییر: ISR هر ۱۲ ساعت (بودجه‌ی نوشتن KV؛ docs/perf/cache-images.md)
+export const revalidate = 43200;
 
 export const metadata: Metadata = {
   title: p.title,

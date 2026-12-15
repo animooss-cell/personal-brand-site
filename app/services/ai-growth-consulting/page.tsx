@@ -18,7 +18,8 @@ import FaqAccordion from "@/components/FaqAccordion";
 import RichText from "@/components/RichText";
 import EntityBio from "@/components/EntityBio";
 
-export const revalidate = 300;
+// صفحه‌ی کم‌تغییر: ISR هر ۱۲ ساعت (بودجه‌ی نوشتن KV؛ docs/perf/cache-images.md)
+export const revalidate = 43200;
 
 const c = aiGrowthConsulting;
 const { title, description } = c;

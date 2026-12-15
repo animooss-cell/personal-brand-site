@@ -90,7 +90,7 @@ export async function GET(request: Request, { params }: { params: { path: string
     res = await fetch(upstream, {
       // WebP ثابت برای همه؛ تا کلید کش به هدر Accept مرورگر وابسته نباشد (همه‌ی مرورگرهای امروزی WebP دارند)
       headers: width ? { Accept: "image/webp" } : {},
-      // کش داده‌ی Next لازم نیست (فایل‌ها بزرگ‌اند و در R2 جا نمی‌گیرند)؛ کش لبه‌ی Cloudflare کافی است
+      // کش داده‌ی Next لازم نیست (فایل‌ها بزرگ‌اند و نباید سهمیه‌ی نوشتن KV را مصرف کنند)؛ Cache API همین route کافی است
       cache: "no-store",
       cf: { cacheEverything: true, cacheTtl: 31536000 },
     } as RequestInit);

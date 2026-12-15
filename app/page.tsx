@@ -12,7 +12,8 @@ import CTASection from "@/components/CTASection";
 import { buildPersonSummaryJsonLd } from "@/lib/schema";
 import { serializeJsonLd } from "@/lib/post-content";
 
-export const revalidate = 300;
+// فهرست مطالب: ISR هر ۴ ساعت (بودجه‌ی نوشتن KV؛ docs/perf/cache-images.md)
+export const revalidate = 14400;
 
 const homeTitle = "مشاور هوش مصنوعی اهواز | مشاوره کسب‌وکار خوزستان";
 const homeDescription =

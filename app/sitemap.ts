@@ -8,8 +8,9 @@ import { COURSES_CATALOG_PATH } from "@/lib/content/courses-catalog";
 import { CASE_STUDIES, CASE_STUDIES_HUB, caseStudyUrl } from "@/lib/case-studies";
 import { HUB_PATH as TRAINING_HUB_PATH } from "@/lib/content/training/package";
 
-// بدون cookies(): نقشه‌ی سایت هر ۵ دقیقه تازه می‌شود
-export const revalidate = 300;
+// بدون cookies(): نقشه‌ی سایت هر ۱۲ ساعت تازه می‌شود (revalidate پایین)
+// صفحه‌ی کم‌تغییر: ISR هر ۱۲ ساعت (بودجه‌ی نوشتن KV؛ docs/perf/cache-images.md)
+export const revalidate = 43200;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = createStaticClient();

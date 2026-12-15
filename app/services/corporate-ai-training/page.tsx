@@ -10,7 +10,8 @@ import RichText from "@/components/RichText";
 import CorpFaq from "@/components/corporate-training/CorpFaq";
 import CorpEntityBio from "@/components/corporate-training/CorpEntityBio";
 
-export const revalidate = 300;
+// صفحه‌ی کم‌تغییر: ISR هر ۱۲ ساعت (بودجه‌ی نوشتن KV؛ docs/perf/cache-images.md)
+export const revalidate = 43200;
 
 const c = corporateAiTraining;
 const { title, description } = c;

@@ -11,8 +11,9 @@ import { isPackageCourse } from "@/lib/content/training/program";
 import { PACKAGE_PATH, coursePagePath, coursesCatalog as c, packageTracks } from "@/lib/content/courses-catalog";
 import CatalogCourseCard, { catalogSecondaryButton } from "@/components/courses-page/CatalogCourseCard";
 
-// فهرست دوره‌ها. دوره‌های آماده از Supabase می‌آیند و هر ۵ دقیقه تازه می‌شوند؛ صفحه پارامتر پویا ندارد.
-export const revalidate = 300;
+// فهرست دوره‌ها. دوره‌های آماده از Supabase می‌آیند و هر ۱۲ ساعت تازه می‌شوند (revalidate پایین)؛ صفحه پارامتر پویا ندارد.
+// صفحه‌ی کم‌تغییر: ISR هر ۱۲ ساعت (بودجه‌ی نوشتن KV؛ docs/perf/cache-images.md)
+export const revalidate = 43200;
 
 export const metadata: Metadata = {
   title: c.title,

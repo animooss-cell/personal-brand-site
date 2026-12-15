@@ -42,7 +42,8 @@ import { buildBreadcrumbJsonLd, buildFaqJsonLd, serializeJsonLd } from "@/lib/po
 import { CASE_STUDIES } from "@/lib/case-studies";
 import { siteImagePath } from "@/lib/image-loader";
 
-export const revalidate = 300;
+// صفحه‌ی کم‌تغییر: ISR هر ۱۲ ساعت (بودجه‌ی نوشتن KV؛ docs/perf/cache-images.md)
+export const revalidate = 43200;
 
 const aboutTitle = "درباره عبدالله احمدیان | مشاور و مدرس هوش مصنوعی در اهواز";
 const aboutDescription =
