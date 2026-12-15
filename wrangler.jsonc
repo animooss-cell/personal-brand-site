@@ -11,12 +11,12 @@
     "binding": "ASSETS",
     "directory": ".open-next/assets"
   },
-  // کش ISR (open-next.config.ts). باکت R2 باید پیش از deploy در Cloudflare ساخته شود:
-  //   npx wrangler r2 bucket create personal-brand-site-cache
-  "r2_buckets": [
+  // کش ISR (open-next.config.ts) در Workers KV. پیش از deploy یک بار بسازید و کنار binding، "id": "<id چاپ‌شده>" اضافه کنید:
+  //   npx wrangler kv namespace create personal-brand-site-cache
+  // (wrangler 4 اگر id نباشد ممکن است هنگام deploy خودش فضا را بسازد؛ تأییدنشده، پس id را بگذارید.)
+  "kv_namespaces": [
     {
-      "binding": "NEXT_INC_CACHE_R2_BUCKET",
-      "bucket_name": "personal-brand-site-cache"
+      "binding": "NEXT_INC_CACHE_KV"
     }
   ],
   // بازسازی پس‌زمینه‌ی صفحه‌های ISR (memory queue) به خود همین worker درخواست می‌فرستد
@@ -28,16 +28,16 @@
   ],
   // نسخه‌ی پیش‌نمایش: worker جدا با نام دیگر و فقط نشانی workers.dev (بدون دامنه‌ی aiabed.ir)، تا بدون اثر روی سایت زنده تست شود.
   //   npx opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion && npx opennextjs-cloudflare deploy --env preview
-  // bindingها در wrangler به env ارث نمی‌رسند و این‌جا دوباره تعریف شده‌اند. باکت کش مشترک است، ولی کلیدها با
+  // bindingها در wrangler به env ارث نمی‌رسند و این‌جا دوباره تعریف شده‌اند. فضای کش مشترک است، ولی کلیدها با
   // BUILD_ID پیشوند می‌خورند و با کش نسخه‌ی اصلی قاطی نمی‌شوند. WORKER_SELF_REFERENCE به خودِ worker پیش‌نمایش اشاره می‌کند.
   "env": {
     "preview": {
       "name": "personal-brand-site-preview",
       "workers_dev": true,
-      "r2_buckets": [
+      // همان فضای KV نسخه‌ی اصلی (همان "id" را این‌جا هم بگذارید)؛ کلیدها با BUILD_ID پیشوند می‌خورند و قاطی نمی‌شوند.
+      "kv_namespaces": [
         {
-          "binding": "NEXT_INC_CACHE_R2_BUCKET",
-          "bucket_name": "personal-brand-site-cache"
+          "binding": "NEXT_INC_CACHE_KV"
         }
       ],
       "services": [

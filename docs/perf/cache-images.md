@@ -5,7 +5,7 @@
 ## چه چیزی عوض شد
 
 - **صفحه‌های عمومی ISR شدند (۵ دقیقه):** داده‌ی عمومی با کلاینت بدون کوکی (`lib/supabase/static.ts`) خوانده می‌شود و صفحه‌های `[slug]` هم `generateStaticParams` خالی دارند.
-- **کش ISR روی Cloudflare با R2:** تنظیمش در `open-next.config.ts` و `wrangler.jsonc` است. بدون آن، OpenNext کش «dummy» دارد و ISR عملاً کار نمی‌کند.
+- **کش ISR روی Cloudflare با Workers KV** (نسخه‌ی جایگزین R2؛ بخش «انتخاب بین R2 و KV» را ببینید): تنظیمش در `open-next.config.ts` و `wrangler.jsonc` است. بدون آن، OpenNext کش «dummy» دارد و ISR عملاً کار نمی‌کند.
 - **تصویرهای Supabase از `/img/<bucket>/<path>?w=&q=` سرو می‌شوند:** route آن `app/img/[...path]/route.ts` است. مرورگر دیگر مستقیم به supabase.co وصل نمی‌شود.
   - شامل hero، کارت‌ها، تصویرهای داخل محتوا و og:image است.
   - نشانی‌های قدیمی داخل محتوای دیتابیس فقط هنگام نمایش تبدیل می‌شوند و خود دیتابیس دست نخورده است.
@@ -13,13 +13,53 @@
 
 ## پیش از deploy (لازم)
 
-باکت R2 کش را یک بار بسازید. بدون آن deploy به خاطر binding ناموجود خطا می‌دهد:
+فضای KV کش را یک بار بسازید:
 
 ```bash
-npx wrangler r2 bucket create personal-brand-site-cache
+npx wrangler kv namespace create personal-brand-site-cache
 ```
 
-پیشنهاد (اختیاری): برای deploy به‌جای `wrangler deploy` از `npx opennextjs-cloudflare deploy` استفاده کنید. این فرمان صفحه‌های ساخته‌شده در build را هم در R2 می‌ریزد (populateCache). بدون آن هم کار می‌کند، فقط هر صفحه بار اول یک بار روی Worker ساخته می‌شود.
+wrangler یک `id` چاپ می‌کند. آن را در `wrangler.jsonc` کنار هر دو `"binding": "NEXT_INC_CACHE_KV"` بگذارید (بخش اصلی و `env.preview`):
+
+```jsonc
+{ "binding": "NEXT_INC_CACHE_KV", "id": "<همان id>" }
+```
+
+این id رمز نیست و commit کردنش اشکالی ندارد.
+
+پیشنهاد (اختیاری): برای deploy به‌جای `wrangler deploy` از `npx opennextjs-cloudflare deploy` استفاده کنید. این فرمان صفحه‌های ساخته‌شده در build را هم در کش می‌ریزد (populateCache). بدون آن هم کار می‌کند، فقط هر صفحه بار اول یک بار روی Worker ساخته می‌شود.
+
+## انتخاب بین R2 و KV
+
+در شاخه دو commit جدا هست:
+
+- commit «ISR + R2» (اول)؛
+- commit «switch ISR cache to Workers KV» (آخر).
+
+اگر R2 را می‌خواهید، فقط commit آخر را revert کنید:
+
+```bash
+git revert <commit مربوط به KV>
+```
+
+با این revert، تنظیمات و همین راهنما به نسخه‌ی R2 برمی‌گردند.
+
+| | R2 | KV |
+|---|---|---|
+| فعال‌سازی | فعال‌سازی R2 در داشبورد. احتمالاً روش پرداخت لازم دارد، حتی در سهمیه‌ی رایگان (تأییدنشده، طبق دانسته‌ی من؛ در داشبورد ببینید) | در پلن رایگان Workers هست. روش پرداخت لازم نیست (تأییدنشده) |
+| مناسب ISR طبق OpenNext | گزینه‌ی پیشنهادی OpenNext | پشتیبانی می‌شود |
+| محدودیت مهم | — | سهمیه‌ی **نوشتن** در پلن رایگان کم است، حدود ۱۰۰۰ در روز (تأییدنشده، طبق دانسته‌ی من) |
+| تست محلی (wrangler dev) | انجام شد، همه PASS | انجام شد، همه PASS |
+
+**بودجه‌ی نوشتن KV.** هر بار که یک صفحه بعد از ۵ دقیقه بازدید شود و از نو ساخته شود، یک نوشتن مصرف می‌شود.
+
+- اگر صفحه‌ای بیش از ۵ دقیقه بازدید نشود، بازسازی نمی‌شود و نوشتنی هم مصرف نمی‌کند.
+- **بدترین حالت:** ۲۸۸ نوشتن در روز برای هر صفحه‌ای که دست‌کم هر ۵ دقیقه یک بازدید (از جمله ربات) داشته باشد. با ۴ صفحه‌ی همیشه‌پربازدید، حدود ۱۱۵۰ نوشتن در روز می‌شود.
+- **اگر سهمیه تمام شود:** رفتار دقیق OpenNext تأییدنشده است. انتظار این است که صفحه همچنان نمایش داده شود ولی تا روز بعد تازه در کش ذخیره نشود.
+- **پیشنهاد:** بعد از یکی دو روز، تعداد Writes را در داشبورد Cloudflare (Workers & Pages → KV → همین فضا → Metrics) ببینید.
+  - اگر نزدیک سقف بود، یکی از این دو کار را بکنید:
+    - به R2 برگردید؛
+    - `revalidate` صفحه‌ها را بیشتر کنید، مثلاً ۳۶۰۰. در این حالت ویرایش ادمین تا یک ساعت دیرتر دیده می‌شود.
 
 ## تست روی نسخه‌ی پیش‌نمایش (بدون اثر روی سایت زنده)
 
@@ -28,7 +68,7 @@ npx wrangler r2 bucket create personal-brand-site-cache
 - یک worker جدا به نام `personal-brand-site-preview`؛
 - فقط نشانی `*.workers.dev`، بدون دامنه‌ی aiabed.ir (دامنه فقط روی worker اصلی در داشبورد تنظیم است)؛
 - `WORKER_SELF_REFERENCE` روی خود همین worker پیش‌نمایش؛
-- همان باکت کش. کلیدهای کش با BUILD_ID پیشوند می‌خورند، پس با کش سایت زنده قاطی نمی‌شوند.
+- همان فضای کش. کلیدهای کش با BUILD_ID پیشوند می‌خورند، پس با کش سایت زنده قاطی نمی‌شوند.
 
 روی کامپیوتر خودتان، در پوشه‌ی پروژه و روی همین شاخه:
 
@@ -36,7 +76,7 @@ npx wrangler r2 bucket create personal-brand-site-cache
 git fetch origin && git checkout perf/cache-images
 npm ci
 npx wrangler login                     # فقط بار اول؛ در مرورگر وارد حساب Cloudflare شوید
-npx wrangler r2 bucket create personal-brand-site-cache   # فقط بار اول (نسخه‌ی R2)
+npx wrangler kv namespace create personal-brand-site-cache   # فقط بار اول؛ id را در wrangler.jsonc بگذارید (بالا)
 npx opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion
 npx opennextjs-cloudflare deploy --env preview
 ```
@@ -58,7 +98,7 @@ npx opennextjs-cloudflare deploy --env preview
 
 ## Cache Rule پیشنهادی Cloudflare (اختیاری، تأییدنشده)
 
-> کل سایت روی Worker اجرا می‌شود و Worker **پیش از** کش CDN اجرا می‌شود. پس Cache Rule معمولاً پاسخ HTML تولیدشده‌ی Worker را کش نمی‌کند. کش اصلی داخل خود Worker است: R2 به‌اضافه‌ی Cache API برای صفحه‌ها، و Cache API برای `/img`. این قانون فقط برای حالتی است که بخواهید آزمایش کنید.
+> کل سایت روی Worker اجرا می‌شود و Worker **پیش از** کش CDN اجرا می‌شود. پس Cache Rule معمولاً پاسخ HTML تولیدشده‌ی Worker را کش نمی‌کند. کش اصلی داخل خود Worker است: KV (یا R2) به‌اضافه‌ی Cache API برای صفحه‌ها، و Cache API برای `/img`. این قانون فقط برای حالتی است که بخواهید آزمایش کنید.
 
 Dashboard → aiabed.ir → Caching → Cache Rules → Create rule:
 
@@ -109,8 +149,8 @@ curl -s https://aiabed.ir/ | grep -o "supabase\.co" | wc -l   # فقط JSON-LD �
   اگر PR با Squash merge شده باشد: `git revert <squash-commit>`.
 
   با revert، `open-next.config.ts` و `wrangler.jsonc` هم به حالت قبل برمی‌گردند.
-- باکت R2 بی‌ضرر می‌ماند. اگر خواستید حذفش کنید، اول خالی‌اش کنید و بعد:
+- فضای KV بی‌ضرر می‌ماند. اگر خواستید حذفش کنید:
 
   ```bash
-  npx wrangler r2 bucket delete personal-brand-site-cache
+  npx wrangler kv namespace delete --namespace-id <id>
   ```
