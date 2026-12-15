@@ -21,7 +21,8 @@ export const metadata: Metadata = {
   },
 };
 
-export const revalidate = 300;
+// فهرست مطالب: ISR هر ۴ ساعت (بودجه‌ی نوشتن KV؛ docs/perf/cache-images.md)
+export const revalidate = 14400;
 
 export default async function NewsPage() {
   const { posts, totalPages } = await getPaginatedPosts({ page: 1, category: NEWS_CATEGORY.value });

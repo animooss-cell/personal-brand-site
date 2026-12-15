@@ -6,7 +6,8 @@ import BlogCategoryChips from "@/components/BlogCategoryChips";
 import { getPaginatedPosts, getPublishedPostsCount, BLOG_PAGE_SIZE } from "@/lib/data";
 import { NEWS_CATEGORY } from "@/lib/categories";
 
-export const revalidate = 300;
+// فهرست مطالب: ISR هر ۴ ساعت (بودجه‌ی نوشتن KV؛ docs/perf/cache-images.md)
+export const revalidate = 14400;
 
 const blogDescription =
   "مقالات و یادداشت‌هایی درباره آموزش هوش مصنوعی خوزستان، اتوماسیون کسب و کار با هوش مصنوعی، مشاوره کسب و کار اهواز و رشد استارتاپ‌ها.";

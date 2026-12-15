@@ -4,6 +4,7 @@ import type { Course } from "@/lib/types";
 import PackageLabel from "@/components/training/PackageLabel";
 import { coursePagePath, coursesCatalog as c, toPersianDigits } from "@/lib/content/courses-catalog";
 import { isPackageCourse, packageProgram, packageTrackName } from "@/lib/content/training/program";
+import { siteImagePath } from "@/lib/image-loader";
 
 // کارت استاندارد دوره (فهرست /services/courses و صفحه‌ی بسته‌ی آموزشی). دوره‌های بسته برچسب تمایز و نحوه‌ی برگزاری خودشان را می‌گیرند.
 // دکمه‌ی دوم روی زمینه‌ی روشن: متن سفید روی brand-700 (کنتراست ۵٫۷ به ۱).
@@ -26,7 +27,7 @@ export default function CourseCard({ course: k, index, heading: H = "h3" }: { co
       {k.image && (
         <div className="relative aspect-[16/9] overflow-hidden md:aspect-auto md:min-h-full lg:aspect-[16/9] lg:min-h-0">
           <Image
-            src={k.image}
+            src={siteImagePath(k.image)}
             alt=""
             fill
             sizes="(min-width: 1280px) 368px, (min-width: 1024px) 50vw, (min-width: 768px) 40vw, 100vw"

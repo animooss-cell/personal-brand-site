@@ -1,4 +1,5 @@
 import { notFound, permanentRedirect } from "next/navigation";
+import { absoluteSiteImageUrl, siteImagePath } from "@/lib/image-loader";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -21,7 +22,14 @@ import {
   optimizeContentImages,
 } from "@/lib/post-content";
 
-export const revalidate = 300;
+// مقاله/خبر: ISR هر ۸ ساعت (بودجه‌ی نوشتن KV؛ docs/perf/cache-images.md)
+export const revalidate = 28800;
+
+// هیچ مسیری در زمان build ساخته نمی‌شود؛ هر صفحه در اولین درخواست ساخته و با ISR (همان revalidate) کش می‌شود.
+// dynamicParams پیش‌فرض (true) می‌ماند تا صفحه‌های تازه‌ی دیتابیس هم بدون build دوباره باز شوند.
+export function generateStaticParams() {
+  return [];
+}
 
 type RelatedPost = Pick<
   Post,
@@ -122,7 +130,7 @@ export async function generateMetadata({
       url: `/blog/${post.slug}`,
       publishedTime: post.published_at || undefined,
       tags: post.tags,
-      images: post.og_image ? [post.og_image] : post.featured_image ? [post.featured_image] : undefined,
+      images: post.og_image ? [absoluteSiteImageUrl(post.og_image)] : post.featured_image ? [absoluteSiteImageUrl(post.featured_image)] : undefined,
     },
   };
 }
@@ -214,7 +222,7 @@ export default async function PostPage({ params }: { params: { slug: string } })
       {post.featured_image && (
         <div className="relative mb-8 aspect-video w-full overflow-hidden rounded-3xl">
           <Image
-            src={post.featured_image}
+            src={siteImagePath(post.featured_image)}
             alt={post.title}
             fill
             priority
@@ -226,7 +234,7 @@ export default async function PostPage({ params }: { params: { slug: string } })
 
       <div className="mb-10 flex items-center gap-3 border-b border-gray-100 pb-6 text-sm dark:border-slate-800">
         <Image
-          src={author.avatar}
+          src={siteImagePath(author.avatar)}
           alt={author.name}
           width={36}
           height={36}
@@ -281,7 +289,7 @@ export default async function PostPage({ params }: { params: { slug: string } })
               {related.featured_image && (
                 <div className="relative mb-4 h-36 w-full overflow-hidden rounded-2xl">
                   <Image
-                    src={related.featured_image}
+                    src={siteImagePath(related.featured_image)}
                     alt={related.title}
                     fill
                     sizes="(max-width: 768px) 100vw, 400px"

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { getGeneralCourses } from "@/lib/data";
 import { HOME_COURSES_SECTION } from "@/lib/home";
+import { siteImagePath } from "@/lib/image-loader";
 
 // اعداد لاتین (مثلاً «16 ساعت» در فیلد مدت دوره) را فارسی می‌کند.
 const toPersianDigits = (s: string) => s.replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
@@ -62,7 +63,7 @@ export default async function HomeCourses() {
             <div className="relative isolate aspect-[16/9] overflow-hidden">
               {course.image ? (
                 <Image
-                  src={course.image}
+                  src={siteImagePath(course.image)}
                   alt={course.title}
                   fill
                   sizes={IMAGE_SIZES[courses.length]}

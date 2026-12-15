@@ -17,9 +17,10 @@ import {
 import { buildBreadcrumbJsonLd, serializeJsonLd } from "@/lib/post-content";
 
 // همه‌ی نمونه‌کارها از lib/case-studies.ts می‌آیند و در زمان build ساخته می‌شوند (SSG)؛ لینک صفحه‌ی دوره‌ی مرتبط
-// از دیتابیس خوانده می‌شود و هر ۵ دقیقه تازه می‌شود.
+// از دیتابیس خوانده می‌شود و هر ۱۲ ساعت تازه می‌شود (revalidate پایین).
 export const dynamicParams = false;
-export const revalidate = 300;
+// صفحه‌ی کم‌تغییر: ISR هر ۱۲ ساعت (بودجه‌ی نوشتن KV؛ docs/perf/cache-images.md)
+export const revalidate = 43200;
 
 export function generateStaticParams() {
   return CASE_STUDIES.map((c) => ({ slug: c.slug }));

@@ -40,8 +40,10 @@ import { buildPersonJsonLd, buildAboutProfilePageJsonLd } from "@/lib/schema";
 import { toWhatsappHref } from "@/lib/social";
 import { buildBreadcrumbJsonLd, buildFaqJsonLd, serializeJsonLd } from "@/lib/post-content";
 import { CASE_STUDIES } from "@/lib/case-studies";
+import { siteImagePath } from "@/lib/image-loader";
 
-export const revalidate = 300;
+// صفحه‌ی کم‌تغییر: ISR هر ۱۲ ساعت (بودجه‌ی نوشتن KV؛ docs/perf/cache-images.md)
+export const revalidate = 43200;
 
 const aboutTitle = "درباره عبدالله احمدیان | مشاور و مدرس هوش مصنوعی در اهواز";
 const aboutDescription =
@@ -268,7 +270,7 @@ export default async function AboutPage() {
                 {/* کادر عکس اصلی */}
                 <div className="relative overflow-hidden rounded-[2rem] border-2 border-brand-400/30 bg-gradient-to-t from-slate-900 via-transparent to-transparent shadow-2xl">
                   <Image
-                    src={avatarImage}
+                    src={siteImagePath(avatarImage)}
                     alt={fullName}
                     width={600}
                     height={700}

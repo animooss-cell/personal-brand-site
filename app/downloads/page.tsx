@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { createStaticClient } from "@/lib/supabase/static";
 import DownloadsGrid from "@/components/DownloadsGrid";
 
 const downloadsTitle = "منابع دانلودی | پرامپت، کتاب و اسکیل هوش مصنوعی";
@@ -29,7 +29,7 @@ export default async function DownloadsPage({
 }) {
   const category = searchParams.category;
 
-  const supabase = createClient();
+  const supabase = createStaticClient();
   const { data: categoryRows } = await supabase
     .from("downloads")
     .select("category")

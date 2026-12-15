@@ -7,6 +7,7 @@ import { Download as DownloadIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Download } from "@/lib/types";
 import { resourceTypeLabel } from "@/lib/downloadTypes";
+import { siteImagePath } from "@/lib/image-loader";
 
 const PAGE_SIZE = 9;
 
@@ -93,7 +94,7 @@ export default function DownloadsGrid({ category }: { category?: string }) {
               {item.featured_image && (
                 <div className="relative mb-4 h-36 w-full overflow-hidden rounded-2xl">
                   <Image
-                    src={item.featured_image}
+                    src={siteImagePath(item.featured_image)}
                     alt={item.title}
                     fill
                     sizes="(max-width: 768px) 100vw, 33vw"

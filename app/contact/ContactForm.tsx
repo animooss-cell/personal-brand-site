@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { useFormState } from "react-dom";
 import Link from "next/link";
 import { ArrowLeft, Check, Lock } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import { CONTACT_TELEGRAM_URL, CONTACT_WHATSAPP_URL } from "@/lib/contactInfo";
 import {
   CHANNELS,
@@ -20,6 +19,7 @@ import {
 } from "@/components/contact/contactForm";
 import contactTheme from "@/components/contact/contactTheme.module.css";
 import { submitContactWithoutJs, type ContactFormState } from "./actions";
+import { CLIENT_LOAD_ERROR, getBrowserClient } from "@/lib/supabase/lazy-client";
 
 // فرم دومرحله‌ای رزرو جلسه (مرجع: docs/design/contact-redesign/index.html).
 // ارسال مثل قبل مستقیم از مرورگر در جدول contacts ثبت می‌شود. بدون جاوااسکریپت، فرم یک‌مرحله‌ای داخل noscript
@@ -463,7 +463,9 @@ export default function ContactForm() {
     }
     setFailed(false);
     setSubmitting(true);
-    const { error } = await insertContact(createClient(), values);
+    // supabase-js فقط هنگام ارسال فرم بارگذاری می‌شود، نه با بار اول صفحه.
+    const supabase = await getBrowserClient();
+    const { error } = supabase ? await insertContact(supabase, values) : { error: CLIENT_LOAD_ERROR };
     setSubmitting(false);
     if (error) {
       setFailed(true);

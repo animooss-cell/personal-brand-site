@@ -7,7 +7,8 @@ import BlogCategoryChips from "@/components/BlogCategoryChips";
 import { getPaginatedPosts, getPublishedPostsCount, BLOG_PAGE_SIZE } from "@/lib/data";
 import { BLOG_ARTICLE_CATEGORIES, NEWS_CATEGORY } from "@/lib/categories";
 
-export const revalidate = 300;
+// فهرست مطالب: ISR هر ۴ ساعت (بودجه‌ی نوشتن KV؛ docs/perf/cache-images.md)
+export const revalidate = 14400;
 
 function findCategory(slug: string) {
   return BLOG_ARTICLE_CATEGORIES.find((c) => c.slug === slug);

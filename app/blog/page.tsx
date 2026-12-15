@@ -7,6 +7,7 @@ import BlogPagination from "@/components/BlogPagination";
 import BlogCategoryChips from "@/components/BlogCategoryChips";
 import { getLatestPosts, getPaginatedPosts } from "@/lib/data";
 import { NEWS_CATEGORY } from "@/lib/categories";
+import { siteImagePath } from "@/lib/image-loader";
 
 const blogTitle = "وبلاگ | آموزش هوش مصنوعی خوزستان و مشاوره کسب و کار اهواز";
 const blogDescription =
@@ -25,7 +26,8 @@ export const metadata: Metadata = {
   },
 };
 
-export const revalidate = 300;
+// فهرست مطالب: ISR هر ۴ ساعت (بودجه‌ی نوشتن KV؛ docs/perf/cache-images.md)
+export const revalidate = 14400;
 
 export default async function BlogPage() {
   const [slides, { posts, totalPages }] = await Promise.all([
@@ -38,7 +40,16 @@ export default async function BlogPage() {
       {/* اسلایدر بالا تیتر اصلی را به‌صورت بصری نشان می‌دهد؛ این H1 فقط برای
           ساختار صحیح سئو/دسترس‌پذیری است (دقیقاً یک H1 در صفحه). */}
       <h1 className="sr-only">{blogTitle}</h1>
-      <BlogHeroSlider posts={slides} />
+      {/* فقط فیلدهای لازمِ اسلایدر (کامپوننت کلاینت) به payload صفحه می‌رود، نه متن کامل مقاله‌ها؛ تصویر هم با نشانی /img */}
+      <BlogHeroSlider
+        posts={slides.map(({ slug, title, excerpt, category, featured_image }) => ({
+          slug,
+          title,
+          excerpt,
+          category,
+          featured_image: featured_image && siteImagePath(featured_image),
+        }))}
+      />
 
       <section className="mx-auto max-w-6xl px-6 py-16">
         <BlogCategoryChips />

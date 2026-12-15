@@ -26,7 +26,8 @@ import {
   Users,
 } from "lucide-react";
 
-export const revalidate = 300;
+// صفحه‌ی کم‌تغییر: ISR هر ۱۲ ساعت (بودجه‌ی نوشتن KV؛ docs/perf/cache-images.md)
+export const revalidate = 43200;
 
 const servicesTitle = "خدمات مشاوره و آموزش هوش مصنوعی در اهواز";
 const servicesDescription =

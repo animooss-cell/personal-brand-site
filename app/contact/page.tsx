@@ -27,7 +27,8 @@ export const metadata: Metadata = {
   },
 };
 
-export const revalidate = 300;
+// صفحه‌ی کم‌تغییر: ISR هر ۱۲ ساعت (بودجه‌ی نوشتن KV؛ docs/perf/cache-images.md)
+export const revalidate = 43200;
 
 const contactH1 = "رزرو جلسه مشاوره";
 

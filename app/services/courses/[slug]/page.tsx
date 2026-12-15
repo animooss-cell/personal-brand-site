@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { absoluteSiteImageUrl, siteImagePath } from "@/lib/image-loader";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -22,7 +23,14 @@ import {
   optimizeContentImages,
 } from "@/lib/post-content";
 
-export const revalidate = 300;
+// صفحه‌ی کم‌تغییر: ISR هر ۱۲ ساعت (بودجه‌ی نوشتن KV؛ docs/perf/cache-images.md)
+export const revalidate = 43200;
+
+// هیچ مسیری در زمان build ساخته نمی‌شود؛ هر صفحه در اولین درخواست ساخته و با ISR (همان revalidate) کش می‌شود.
+// dynamicParams پیش‌فرض (true) می‌ماند تا صفحه‌های تازه‌ی دیتابیس هم بدون build دوباره باز شوند.
+export function generateStaticParams() {
+  return [];
+}
 
 // دکمه‌های کادر آبی دوره‌های بسته: اصلی سبز برند با متن مرکب (۶٫۷۸)، ثانویه سفید با متن مرکب (۱۵٫۵۴)
 const PKG_BUTTON =
@@ -63,7 +71,7 @@ export async function generateMetadata({
       title: course.title,
       description: trimmedDescription,
       url: `/services/courses/${course.slug}`,
-      images: course.image ? [course.image] : undefined,
+      images: course.image ? [absoluteSiteImageUrl(course.image)] : undefined,
     },
   };
 }
@@ -162,7 +170,7 @@ export default async function CourseDetailPage({ params }: { params: { slug: str
         {course.image && (
           <div className="relative mb-10 aspect-video w-full overflow-hidden rounded-3xl">
             <Image
-              src={course.image}
+              src={siteImagePath(course.image)}
               alt={course.title}
               fill
               priority

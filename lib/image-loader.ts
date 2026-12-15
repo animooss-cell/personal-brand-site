@@ -1,22 +1,23 @@
 import { SITE_URL } from "@/lib/site";
 
-// این پروژه روی Cloudflare با @opennextjs/cloudflare اجرا می‌شود، جایی که
-// بهینه‌ساز داخلی تصویر Next.js (/_next/image) تصویر اصلی را بدون تبدیل
-// برمی‌گرداند (مشکل اندازه‌گیری‌شده‌ی LCP بالا). دو راه تبدیل واقعی وجود دارد:
-//   «supabase»   → Supabase Image Transformation (فقط پلن Pro):
-//                  .../storage/v1/render/image/public/<bucket>/<path>?width=W&quality=Q
-//   «cloudflare» → Cloudflare Image Resizing روی دامنه‌ی سایت (باید در
-//                  Cloudflare فعال باشد): https://aiabed.ir/cdn-cgi/image/width=W,quality=Q,format=auto/<src>
-// با تست مرورگری تأیید شد که روش supabase در حساب فعلی کار می‌کند (PNG
-// ۱۵۰۶KB → WebP حدود ۴۵KB با width=1200)، پس پیش‌فرض همین است. متغیر محیطی
-// NEXT_PUBLIC_IMAGE_TRANSFORM می‌تواند این را عوض کند: "cloudflare" برای روش
-// دوم، یا "off"/"none" برای خاموش کردن کامل (رفتار قدیمی، URL دست‌نخورده).
+// همه‌ی تصویرهای Supabase Storage از همان دامنه‌ی سایت سرو می‌شوند (مسیر /img/...، app/img/[...path]/route.ts)
+// تا مرورگر کاربر هرگز مستقیم به supabase.co وصل نشود؛ این دامنه در بعضی اپراتورهای ایران کند یا مسدود است.
+// route همان تبدیل Supabase (render/image) را سمت سرور می‌گیرد و پاسخ را با Cache-Control طولانی برمی‌گرداند.
+//
+// شکل نشانی:
+//   /img/<bucket>/<path>?w=<عرض>&q=<کیفیت>   → نسخه‌ی تبدیل‌شده (WebP، عرض مشخص)
+//   /img/<bucket>/<path>                       → فایل اصلی (برای SVG و og:image)
+//
+// NEXT_PUBLIC_IMAGE_TRANSFORM همچنان کار می‌کند:
+//   «supabase» (پیش‌فرض) → /img با تبدیل؛ «off»/«none» → /img بدون تبدیل؛
+//   «cloudflare» → Cloudflare Image Resizing روی دامنه‌ی سایت (مثل قبل؛ مبدأ را سرور Cloudflare می‌خواند، نه مرورگر).
 export type ImageTransformMethod = "supabase" | "cloudflare";
 
 const DEFAULT_METHOD: ImageTransformMethod = "supabase";
 
 const SUPABASE_OBJECT_PATH = "/storage/v1/object/public/";
 const SUPABASE_RENDER_PATH = "/storage/v1/render/image/public/";
+export const SITE_IMAGE_PREFIX = "/img/";
 
 function getConfiguredMethod(): ImageTransformMethod | null {
   const raw = process.env.NEXT_PUBLIC_IMAGE_TRANSFORM?.trim().toLowerCase();
@@ -28,43 +29,71 @@ function getConfiguredMethod(): ImageTransformMethod | null {
 
 // فقط فایل‌های باکت عمومی Supabase Storage را تشخیص می‌دهد (نه هر عکس
 // خارجی‌ای مثل unsplash)، صرف‌نظر از نام باکت (media، avatars، hero-images و...).
+// نشانی‌های render/image قدیمی (اگر در محتوای ذخیره‌شده مانده باشند) هم پذیرفته می‌شوند.
 export function isSupabaseStorageUrl(src: string): boolean {
   try {
     const url = new URL(src, SITE_URL);
-    return url.hostname.endsWith(".supabase.co") && url.pathname.includes(SUPABASE_OBJECT_PATH);
+    return (
+      url.hostname.endsWith(".supabase.co") &&
+      (url.pathname.includes(SUPABASE_OBJECT_PATH) || url.pathname.includes(SUPABASE_RENDER_PATH))
+    );
   } catch {
     return false;
   }
 }
 
-// تصویر برداری است؛ نه سرویس تبدیل Supabase و نه Cloudflare Image Resizing
-// چیزی برای بهینه کردنش دارند، پس دست‌نخورده می‌ماند.
+// تصویر برداری است؛ چیزی برای تبدیل ندارد و فایل اصلی سرو می‌شود.
 function isSvgUrl(src: string): boolean {
   return /\.svg(?:[?#]|$)/i.test(src);
 }
 
+// «<bucket>/<path>» را از نشانی Supabase بیرون می‌کشد (بدون query و hash)
+function storageKey(src: string): string | null {
+  try {
+    const { pathname } = new URL(src, SITE_URL);
+    for (const prefix of [SUPABASE_OBJECT_PATH, SUPABASE_RENDER_PATH]) {
+      const i = pathname.indexOf(prefix);
+      if (i >= 0) return pathname.slice(i + prefix.length);
+    }
+  } catch {
+    // نشانی نامعتبر
+  }
+  return null;
+}
+
+// کلید «<bucket>/<path>» برای هر دو شکل ورودی: نشانی Supabase یا مسیرِ از پیش تبدیل‌شده‌ی /img/...
+// (کامپوننت‌ها src را با siteImagePath می‌دهند تا نشانی supabase.co در payload صفحه هم نیاید).
+function imageKey(src: string): string | null {
+  if (src.startsWith(SITE_IMAGE_PREFIX)) return src.slice(SITE_IMAGE_PREFIX.length).split(/[?#]/)[0] || null;
+  return isSupabaseStorageUrl(src) ? storageKey(src) : null;
+}
+
+// نشانی فایل اصلی روی دامنه‌ی سایت (نسبی)؛ برای نشانی‌های غیر Supabase همان ورودی برمی‌گردد.
+export function siteImagePath(src: string): string {
+  if (!src || !isSupabaseStorageUrl(src)) return src;
+  const key = storageKey(src);
+  return key ? `${SITE_IMAGE_PREFIX}${key}` : src;
+}
+
+// همان، ولی کامل (با دامنه)؛ برای og:image که خزنده‌ها نشانی مطلق می‌خواهند.
+export function absoluteSiteImageUrl(src: string): string {
+  const path = siteImagePath(src);
+  return path.startsWith("/") ? `${SITE_URL}${path}` : path;
+}
+
 export function transformImageUrl(src: string, width: number, quality = 75): string {
-  if (!src || !isSupabaseStorageUrl(src) || isSvgUrl(src)) return src;
+  if (!src) return src;
+  const key = imageKey(src);
+  if (!key) return src;
 
   const method = getConfiguredMethod();
-  if (!method) return src;
+  if (isSvgUrl(src) || !method) return `${SITE_IMAGE_PREFIX}${key}`;
 
-  if (method === "supabase") {
-    const [withoutHash, hash] = src.split("#");
-    const [withoutQuery, query] = withoutHash.split("?");
-    const renderUrl = withoutQuery.replace(SUPABASE_OBJECT_PATH, SUPABASE_RENDER_PATH);
-    const params = new URLSearchParams(query);
-    params.set("width", String(width));
-    params.set("quality", String(quality));
-    // بدون resize=contain، Supabase ارتفاع اصلی تصویر را نگه می‌دارد و با
-    // width جدید crop می‌کند (تست شده: 1536x1024 با width=1080 → 1080x1024ی
-    // بریده). با contain، نسبت ابعاد اصلی حفظ می‌شود (→ 1080x720).
-    params.set("resize", "contain");
-    return `${renderUrl}?${params.toString()}${hash ? `#${hash}` : ""}`;
+  if (method === "cloudflare") {
+    // /cdn-cgi/image/... روی دامنه‌ی خودِ سایت؛ مبدأ را خود Cloudflare از /img می‌خواند.
+    return `${SITE_URL}/cdn-cgi/image/width=${width},quality=${quality},format=auto${SITE_IMAGE_PREFIX}${key}`;
   }
-
-  // cloudflare: /cdn-cgi/image/... روی دامنه‌ی خودِ سایت قرار می‌گیرد، نه دامنه‌ی Supabase.
-  return `${SITE_URL}/cdn-cgi/image/width=${width},quality=${quality},format=auto/${src}`;
+  return `${SITE_IMAGE_PREFIX}${key}?w=${width}&q=${quality}`;
 }
 
 type LoaderParams = { src: string; width: number; quality?: number };

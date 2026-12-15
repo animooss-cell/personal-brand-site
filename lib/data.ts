@@ -1,5 +1,4 @@
 import { cache } from "react";
-import { createClient } from "@/lib/supabase/server";
 import { createStaticClient } from "@/lib/supabase/static";
 import { SiteSettings, AboutContent, ServiceCard, Course, Post, Download } from "@/lib/types";
 import { PACKAGE_PROGRAM } from "@/lib/content/training/program";
@@ -175,13 +174,13 @@ export const getAboutContent = cache(async (): Promise<AboutContent | null> => {
 });
 
 export const getServices = cache(async (): Promise<ServiceCard[]> => {
-  const supabase = createClient();
+  const supabase = createStaticClient();
   const { data } = await supabase.from("services").select("*").order("position");
   return (data ?? []) as ServiceCard[];
 });
 
 export const getPublishedCourses = cache(async (): Promise<Course[]> => {
-  const supabase = createClient();
+  const supabase = createStaticClient();
   const { data } = await supabase
     .from("courses")
     .select("*")
@@ -196,7 +195,7 @@ export const getPublishedCourses = cache(async (): Promise<Course[]> => {
 export const getGeneralCourses = cache(async (): Promise<Course[]> => (await getPublishedCourses()).filter((c) => c.program !== PACKAGE_PROGRAM));
 
 export const getCourseBySlug = cache(async (slug: string): Promise<Course | null> => {
-  const supabase = createClient();
+  const supabase = createStaticClient();
   const { data } = await supabase
     .from("courses")
     .select("*")
@@ -228,7 +227,7 @@ export const getPostBySlug = cache(async (slug: string): Promise<Post | null> =>
 });
 
 export const getPublishedDownloads = cache(async (): Promise<Download[]> => {
-  const supabase = createClient();
+  const supabase = createStaticClient();
   const { data } = await supabase
     .from("downloads")
     .select("*")
@@ -238,7 +237,7 @@ export const getPublishedDownloads = cache(async (): Promise<Download[]> => {
 });
 
 export const getDownloadBySlug = cache(async (slug: string): Promise<Download | null> => {
-  const supabase = createClient();
+  const supabase = createStaticClient();
   const { data } = await supabase
     .from("downloads")
     .select("*")

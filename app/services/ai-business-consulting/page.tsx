@@ -19,7 +19,8 @@ import EntityBio from "@/components/EntityBio";
 import { buildBreadcrumbJsonLd, serializeJsonLd } from "@/lib/post-content";
 import FaqAccordion from "@/components/FaqAccordion";
 
-export const revalidate = 300;
+// صفحه‌ی کم‌تغییر: ISR هر ۱۲ ساعت (بودجه‌ی نوشتن KV؛ docs/perf/cache-images.md)
+export const revalidate = 43200;
 
 const c = aiBusinessConsulting;
 const { title, description } = c;

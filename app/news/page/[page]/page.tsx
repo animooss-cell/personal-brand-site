@@ -5,7 +5,8 @@ import BlogPagination from "@/components/BlogPagination";
 import { getPaginatedPosts, getPublishedPostsCount, BLOG_PAGE_SIZE } from "@/lib/data";
 import { NEWS_CATEGORY } from "@/lib/categories";
 
-export const revalidate = 300;
+// فهرست مطالب: ISR هر ۴ ساعت (بودجه‌ی نوشتن KV؛ docs/perf/cache-images.md)
+export const revalidate = 14400;
 
 const newsDescription =
   "تازه‌ترین اخبار و رویدادهای هوش مصنوعی، به‌روزرسانی ابزارها و تحولات این حوزه.";

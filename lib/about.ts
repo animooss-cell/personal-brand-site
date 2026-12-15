@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { createStaticClient } from "@/lib/supabase/static";
 import { getAboutContent, getSettings } from "@/lib/data";
 import type { AboutTimelineItem } from "@/lib/types";
 import { ENTITY_STATEMENT_FA, PR_COURSE_NAME, SOCIAL_PROFILES, STARTUP_WEEKEND_CITIES, STARTUP_WEEKEND_ROLE, joinFa } from "@/lib/site";
@@ -113,7 +113,7 @@ export const WORK_PRINCIPLES = [
 export type AboutTimelineEntry = { id?: string; title: string; place: string };
 
 export async function getAboutPageData() {
-  const supabase = createClient();
+  const supabase = createStaticClient();
   const [a, s, { data: timelineRows }] = await Promise.all([
     getAboutContent(),
     getSettings(),

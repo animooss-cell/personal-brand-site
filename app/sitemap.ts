@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { createClient } from "@/lib/supabase/server";
+import { createStaticClient } from "@/lib/supabase/static";
 import { SITE_URL } from "@/lib/site";
 import { BLOG_PAGE_SIZE, getPublishedPostsCount } from "@/lib/data";
 import { BLOG_ARTICLE_CATEGORIES, NEWS_CATEGORY } from "@/lib/categories";
@@ -8,8 +8,12 @@ import { COURSES_CATALOG_PATH } from "@/lib/content/courses-catalog";
 import { CASE_STUDIES, CASE_STUDIES_HUB, caseStudyUrl } from "@/lib/case-studies";
 import { HUB_PATH as TRAINING_HUB_PATH } from "@/lib/content/training/package";
 
+// بدون cookies(): نقشه‌ی سایت هر ۱۲ ساعت تازه می‌شود (revalidate پایین)
+// صفحه‌ی کم‌تغییر: ISR هر ۱۲ ساعت (بودجه‌ی نوشتن KV؛ docs/perf/cache-images.md)
+export const revalidate = 43200;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const supabase = createClient();
+  const supabase = createStaticClient();
   const [
     { data: posts },
     { data: courses },

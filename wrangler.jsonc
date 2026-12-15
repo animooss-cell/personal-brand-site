@@ -10,5 +10,44 @@
   "assets": {
     "binding": "ASSETS",
     "directory": ".open-next/assets"
+  },
+  // کش ISR (open-next.config.ts) در Workers KV: فضای personal-brand-site-cache که در داشبورد ساخته شده است.
+  // شناسه‌ی منبع است، نه رمز.
+  "kv_namespaces": [
+    {
+      "binding": "NEXT_INC_CACHE_KV",
+      "id": "c0b9d6ead5684165b80abd641eb3667e"
+    }
+  ],
+  // بازسازی پس‌زمینه‌ی صفحه‌های ISR (memory queue) به خود همین worker درخواست می‌فرستد
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "personal-brand-site"
+    }
+  ],
+  // نسخه‌ی پیش‌نمایش: worker جدا با نام دیگر و فقط نشانی workers.dev (بدون دامنه‌ی aiabed.ir)، تا بدون اثر روی سایت زنده تست شود.
+  //   npx opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion && npx wrangler deploy --env preview
+  // bindingها در wrangler به env ارث نمی‌رسند و این‌جا دوباره تعریف شده‌اند. WORKER_SELF_REFERENCE به خودِ worker پیش‌نمایش اشاره می‌کند.
+  "env": {
+    "preview": {
+      "name": "personal-brand-site-preview",
+      "workers_dev": true,
+      // همان فضای KV نسخه‌ی اصلی. کلیدها با BUILD_ID پیشوند می‌خورند (incremental-cache/<BUILD_ID>/...) و با کش
+      // سایت زنده قاطی نمی‌شوند؛ کلیدهای پیش‌نمایش با expirationTtl خودبه‌خود پاک می‌شوند.
+      // فضای جدا انتخاب نشد: طبق دانسته‌ی من سهمیه‌ی روزانه‌ی نوشتن مال کل حساب است (تأییدنشده؛ docs/perf/cache-images.md).
+      "kv_namespaces": [
+        {
+          "binding": "NEXT_INC_CACHE_KV",
+          "id": "c0b9d6ead5684165b80abd641eb3667e"
+        }
+      ],
+      "services": [
+        {
+          "binding": "WORKER_SELF_REFERENCE",
+          "service": "personal-brand-site-preview"
+        }
+      ]
+    }
   }
 }
