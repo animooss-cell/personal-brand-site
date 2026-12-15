@@ -98,11 +98,15 @@ curl -s https://aiabed.ir/ | grep -o "supabase\.co" | wc -l   # فقط JSON-LD �
 ## بازگشت (rollback)
 
 - **پیش از merge:** شاخه را merge نکنید یا PR را ببندید.
-- **بعد از merge:** commit را revert کنید و دوباره deploy کنید:
+- **بعد از merge:** merge commit را revert کنید (همه‌ی commitهای این PR یک‌جا برمی‌گردند) و دوباره deploy کنید:
 
   ```bash
-  git revert <commit>
+  git checkout main && git pull
+  git revert -m 1 <merge-commit>   # شناسه‌ی merge commit این PR در main
+  git push
   ```
+
+  اگر PR با Squash merge شده باشد: `git revert <squash-commit>`.
 
   با revert، `open-next.config.ts` و `wrangler.jsonc` هم به حالت قبل برمی‌گردند.
 - باکت R2 بی‌ضرر می‌ماند. اگر خواستید حذفش کنید، اول خالی‌اش کنید و بعد:
