@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type TouchEvent } from "react";
 import Image from "next/image";
 import { ArrowRight, ChevronLeft } from "lucide-react";
+import { siteImagePath } from "@/lib/image-loader";
 
 export type WhyMeSlide = {
   title: string;
@@ -137,7 +138,7 @@ export default function WhyMeSlider({ slides, label }: { slides: WhyMeSlide[]; l
               <div className="relative [--btn:3rem] md:order-2 md:[--btn:3.5rem]">
                 <div className="relative aspect-square overflow-hidden rounded-[2rem] border border-white/60 [-webkit-mask-image:radial-gradient(circle_at_calc(100%-var(--btn)/2)_calc(100%-var(--btn)/2),transparent_calc(var(--btn)/2+0.5rem),black_calc(var(--btn)/2+0.5rem+1px))] [mask-image:radial-gradient(circle_at_calc(100%-var(--btn)/2)_calc(100%-var(--btn)/2),transparent_calc(var(--btn)/2+0.5rem),black_calc(var(--btn)/2+0.5rem+1px))] dark:border-white/10">
                   <Image
-                    src={slide.image}
+                    src={siteImagePath(slide.image)}
                     alt={slide.title}
                     fill
                     sizes="(min-width: 1152px) 420px, (min-width: 768px) 38vw, 100vw"

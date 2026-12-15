@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight, ChevronLeft } from "lucide-react";
 import { Post } from "@/lib/types";
+import { siteImagePath } from "@/lib/image-loader";
 
 type SlidePost = Pick<Post, "slug" | "title" | "excerpt" | "category" | "featured_image">;
 
@@ -40,7 +41,7 @@ export default function BlogHeroSlider({ posts }: { posts: SlidePost[] }) {
           <Link href={`/blog/${post.slug}`} className="absolute inset-0 cursor-pointer" aria-label={post.title}>
             {post.featured_image && (
               <Image
-                src={post.featured_image}
+                src={siteImagePath(post.featured_image)}
                 alt={post.title}
                 fill
                 priority={i === 0}

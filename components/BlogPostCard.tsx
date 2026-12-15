@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { PostListItem } from "@/lib/data";
 import { BLOG_CATEGORIES, NEWS_CATEGORY } from "@/lib/categories";
+import { siteImagePath } from "@/lib/image-loader";
 
 export default function BlogPostCard({
   post,
@@ -23,7 +24,7 @@ export default function BlogPostCard({
           className="relative mb-4 block h-36 w-full cursor-pointer overflow-hidden rounded-2xl"
         >
           <Image
-            src={post.featured_image}
+            src={siteImagePath(post.featured_image)}
             alt={post.title}
             fill
             priority={priority}

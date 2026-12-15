@@ -15,8 +15,9 @@ export default async function BlogGrid() {
 
       {posts.length ? (
         <div className="grid gap-8 md:grid-cols-3">
-          {posts.map((post, idx) => (
-            <BlogPostCard key={post.id} post={post} priority={idx === 0} />
+          {posts.map((post) => (
+            // این بخش پایین صفحه‌ی اصلی است؛ تصویرها lazy می‌مانند تا با تصویر Hero برای پهنای باند رقابت نکنند.
+            <BlogPostCard key={post.id} post={post} />
           ))}
         </div>
       ) : (

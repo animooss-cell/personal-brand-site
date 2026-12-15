@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation";
+import { absoluteSiteImageUrl, siteImagePath } from "@/lib/image-loader";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Instagram, Send, MessageCircle, ArrowLeft } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { createStaticClient } from "@/lib/supabase/static";
 import { getPostBySlug, getAboutContent, getSettings } from "@/lib/data";
 import { Post } from "@/lib/types";
 import { personRef } from "@/lib/schema";
@@ -20,12 +21,18 @@ import {
 
 export const revalidate = 300;
 
+// هیچ مسیری در زمان build ساخته نمی‌شود؛ هر صفحه در اولین درخواست ساخته و با ISR (همان revalidate) کش می‌شود.
+// dynamicParams پیش‌فرض (true) می‌ماند تا صفحه‌های تازه‌ی دیتابیس هم بدون build دوباره باز شوند.
+export function generateStaticParams() {
+  return [];
+}
+
 type RelatedNews = Pick<Post, "slug" | "title" | "excerpt" | "category" | "featured_image" | "published_at">;
 
 const RELATED_NEWS_LIMIT = 6;
 
 async function getRelatedNews(post: Post): Promise<RelatedNews[]> {
-  const supabase = createClient();
+  const supabase = createStaticClient();
   const { data } = await supabase
     .from("posts")
     .select("slug, title, excerpt, category, featured_image, published_at")
@@ -85,7 +92,7 @@ export async function generateMetadata({
       url: `/news/${post.slug}`,
       publishedTime: post.published_at || undefined,
       tags: post.tags,
-      images: post.og_image ? [post.og_image] : post.featured_image ? [post.featured_image] : undefined,
+      images: post.og_image ? [absoluteSiteImageUrl(post.og_image)] : post.featured_image ? [absoluteSiteImageUrl(post.featured_image)] : undefined,
     },
   };
 }
@@ -152,7 +159,7 @@ export default async function NewsItemPage({ params }: { params: { slug: string 
         {post.featured_image && (
           <div className="relative mb-8 aspect-video w-full overflow-hidden rounded-3xl">
             <Image
-              src={post.featured_image}
+              src={siteImagePath(post.featured_image)}
               alt={post.title}
               fill
               priority
@@ -164,7 +171,7 @@ export default async function NewsItemPage({ params }: { params: { slug: string 
 
         <div className="mb-10 flex items-center gap-3 border-b border-gray-100 pb-6 text-sm dark:border-slate-800">
           <Image
-            src={author.avatar}
+            src={siteImagePath(author.avatar)}
             alt={author.name}
             width={36}
             height={36}
@@ -219,7 +226,7 @@ export default async function NewsItemPage({ params }: { params: { slug: string 
                 {related.featured_image && (
                   <div className="relative mb-4 h-36 w-full overflow-hidden rounded-2xl">
                     <Image
-                      src={related.featured_image}
+                      src={siteImagePath(related.featured_image)}
                       alt={related.title}
                       fill
                       sizes="(max-width: 768px) 100vw, 33vw"

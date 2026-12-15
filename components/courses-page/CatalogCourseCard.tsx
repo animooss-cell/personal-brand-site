@@ -6,6 +6,7 @@ import PackageLabel from "@/components/training/PackageLabel";
 import { coursePagePath, coursesCatalog as c, toPersianDigits } from "@/lib/content/courses-catalog";
 import { isPackageCourse } from "@/lib/content/training/program";
 import { TRAINING_FACTS } from "@/lib/content/training/copy";
+import { siteImagePath } from "@/lib/image-loader";
 
 // کارت دوره فقط برای صفحه‌ی /services/courses. کارت مشترک components/CourseCard.tsx (صفحه‌ی بسته) دست نخورده است.
 // همه‌ی متن‌ها از ردیف دوره در جدول courses می‌آیند؛ «برگزار شده» از داده‌ی بسته (delivered) خوانده می‌شود.
@@ -41,7 +42,7 @@ export default function CatalogCourseCard({
       {k.image && (
         <div className="relative aspect-[16/9] overflow-hidden">
           <Image
-            src={k.image}
+            src={siteImagePath(k.image)}
             alt=""
             fill
             sizes="(min-width: 1024px) 368px, (min-width: 640px) 50vw, 100vw"

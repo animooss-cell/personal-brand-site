@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { absoluteSiteImageUrl, siteImagePath } from "@/lib/image-loader";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -7,10 +8,16 @@ import { getDownloadBySlug } from "@/lib/data";
 import { personRef } from "@/lib/schema";
 import { SITE_URL } from "@/lib/site";
 import { resourceTypeLabel, resourceSchemaType } from "@/lib/downloadTypes";
-import { serializeJsonLd } from "@/lib/post-content";
+import { optimizeContentImages, serializeJsonLd } from "@/lib/post-content";
 import DownloadFileCard from "@/components/DownloadFileCard";
 
 export const revalidate = 300;
+
+// هیچ مسیری در زمان build ساخته نمی‌شود؛ هر صفحه در اولین درخواست ساخته و با ISR (همان revalidate) کش می‌شود.
+// dynamicParams پیش‌فرض (true) می‌ماند تا صفحه‌های تازه‌ی دیتابیس هم بدون build دوباره باز شوند.
+export function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({
   params,
@@ -29,7 +36,7 @@ export async function generateMetadata({
       title: item.seo_title || item.title,
       description: item.meta_description || item.excerpt || undefined,
       url: `/downloads/${item.slug}`,
-      images: item.featured_image ? [item.featured_image] : undefined,
+      images: item.featured_image ? [absoluteSiteImageUrl(item.featured_image)] : undefined,
     },
   };
 }
@@ -80,7 +87,7 @@ export default async function DownloadDetailPage({ params }: { params: { slug: s
         {item.featured_image && (
           <div className="relative mb-8 aspect-video w-full overflow-hidden rounded-3xl">
             <Image
-              src={item.featured_image}
+              src={siteImagePath(item.featured_image)}
               alt={item.title}
               fill
               priority
@@ -91,7 +98,7 @@ export default async function DownloadDetailPage({ params }: { params: { slug: s
         )}
 
         {item.content && (
-          <div className="prose-content" dir="rtl" dangerouslySetInnerHTML={{ __html: item.content }} />
+          <div className="prose-content" dir="rtl" dangerouslySetInnerHTML={{ __html: optimizeContentImages(item.content) }} />
         )}
 
         {item.tags?.length > 0 && (

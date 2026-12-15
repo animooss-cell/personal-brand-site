@@ -10,5 +10,20 @@
   "assets": {
     "binding": "ASSETS",
     "directory": ".open-next/assets"
-  }
+  },
+  // کش ISR (open-next.config.ts). باکت R2 باید پیش از deploy در Cloudflare ساخته شود:
+  //   npx wrangler r2 bucket create personal-brand-site-cache
+  "r2_buckets": [
+    {
+      "binding": "NEXT_INC_CACHE_R2_BUCKET",
+      "bucket_name": "personal-brand-site-cache"
+    }
+  ],
+  // بازسازی پس‌زمینه‌ی صفحه‌های ISR (memory queue) به خود همین worker درخواست می‌فرستد
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "personal-brand-site"
+    }
+  ]
 }

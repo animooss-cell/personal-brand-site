@@ -37,6 +37,7 @@ import EntityBio from "@/components/EntityBio";
 import { buildBreadcrumbJsonLd, serializeJsonLd } from "@/lib/post-content";
 import { toWhatsappHref } from "@/lib/social";
 import FaqAccordion from "@/components/FaqAccordion";
+import { siteImagePath } from "@/lib/image-loader";
 
 export const revalidate = 300;
 
@@ -386,7 +387,7 @@ export default async function AiTrainingAhvazPage() {
                   {course.image && (
                     <div className="relative h-44 w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
                       <Image
-                        src={course.image}
+                        src={siteImagePath(course.image)}
                         alt={course.title}
                         fill
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"

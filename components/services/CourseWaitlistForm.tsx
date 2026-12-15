@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/client";
+import { CLIENT_LOAD_ERROR, getBrowserClient } from "@/lib/supabase/lazy-client";
 
 // فرم لیست انتظار دوره‌ها؛ درخواست در همان جدول contacts فرم تماس ثبت می‌شود (جدول یا API تازه‌ای ساخته نشده).
 // بدون جاوااسکریپت، فرم مثل قبل به صفحه‌ی تماس می‌رود.
@@ -44,15 +44,19 @@ export default function CourseWaitlistForm() {
 
     setFieldError(null);
     setStatus("sending");
-    const { error } = await createClient()
-      .from("contacts")
-      .insert({
-        source: "waitlist",
-        name: "لیست انتظار دوره‌ها",
-        email: isEmail ? value : "",
-        phone: isEmail ? null : value,
-        message: "درخواست ثبت در لیست انتظار دوره‌های جدید (صفحه‌ی خدمات)",
-      });
+    // supabase-js فقط هنگام ارسال فرم بارگذاری می‌شود، نه با بار اول صفحه.
+    const supabase = await getBrowserClient();
+    const { error } = !supabase
+      ? { error: CLIENT_LOAD_ERROR }
+      : await supabase
+          .from("contacts")
+          .insert({
+            source: "waitlist",
+            name: "لیست انتظار دوره‌ها",
+            email: isEmail ? value : "",
+            phone: isEmail ? null : value,
+            message: "درخواست ثبت در لیست انتظار دوره‌های جدید (صفحه‌ی خدمات)",
+          });
     setStatus(error ? "error" : "done");
   }
 

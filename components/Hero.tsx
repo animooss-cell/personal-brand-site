@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, BadgeCheck, Briefcase, Rocket, GraduationCap } from "lucide-react";
 import { HERO_LEAD, HERO_TRUST_ITEMS, getHeroContent } from "@/lib/home";
+import { siteImagePath } from "@/lib/image-loader";
 
 const trustIcons = [Briefcase, Rocket, GraduationCap];
 const trustItems = HERO_TRUST_ITEMS.map((label, i) => ({ icon: trustIcons[i], label }));
@@ -61,7 +62,7 @@ export default async function Hero() {
           <div className="order-1 md:order-2">
             <div className="relative overflow-hidden rounded-3xl">
               <Image
-                src={image}
+                src={siteImagePath(image)}
                 alt={badge}
                 width={800}
                 height={900}

@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { Send } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { CLIENT_LOAD_ERROR, getBrowserClient } from "@/lib/supabase/lazy-client";
 
 export default function AboutContactForm() {
   const [submitting, setSubmitting] = useState(false);
@@ -16,9 +16,12 @@ export default function AboutContactForm() {
 
     const form = e.currentTarget;
     const data = new FormData(form);
-    const supabase = createClient();
+    // supabase-js فقط هنگام ارسال فرم بارگذاری می‌شود، نه با بار اول صفحه.
+    const supabase = await getBrowserClient();
 
-    const { error: insertError } = await supabase.from("contacts").insert({
+    const { error: insertError } = !supabase
+      ? { error: CLIENT_LOAD_ERROR }
+      : await supabase.from("contacts").insert({
       source: "contact",
       name: data.get("name") as string,
       email: data.get("email") as string,

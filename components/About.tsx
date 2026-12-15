@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import { HOME_ABOUT_PRINCIPLES_HEADING, getHomeAboutContent } from "@/lib/home";
+import { siteImagePath } from "@/lib/image-loader";
 
 export default async function About() {
   const {
@@ -48,7 +49,7 @@ export default async function About() {
           className="fade-in-up overflow-hidden rounded-3xl"
         >
           <Image
-            src={image}
+            src={siteImagePath(image)}
             alt="جلسه مشاوره کسب‌وکار"
             width={600}
             height={500}
@@ -75,7 +76,7 @@ export default async function About() {
       <div className="mt-6 grid gap-6 md:grid-cols-2">
         <div className="fade-in-up overflow-hidden rounded-3xl">
           <Image
-            src={secondaryImage}
+            src={siteImagePath(secondaryImage)}
             alt="تیم مشاوره کسب‌وکار"
             width={900}
             height={400}

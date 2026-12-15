@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { siteImagePath } from "@/lib/image-loader";
 
 // تصویرسازی‌های تخت بسته‌ی آموزش سازمانی (هیرو و چهار مسیر). همه با یک زبان گرافیکی:
 // زمینه‌ی نعنایی، شکل‌های گرد تخت، بدون خط دور، بدون گرادیان و بدون سایه، فقط در رنگ‌های برند.
@@ -247,7 +248,7 @@ export default function TrainingArt({ art, image, alt = TRAINING_ART_ALT[art], s
   return (
     <div className={`relative aspect-[4/3] overflow-hidden dark:brightness-[0.85] ${className}`}>
       {image ? (
-        <Image src={image} alt={alt} fill sizes={sizes} priority={priority} className="object-cover" />
+        <Image src={siteImagePath(image)} alt={alt} fill sizes={sizes} priority={priority} className="object-cover" />
       ) : (
         <svg viewBox="0 0 640 480" role="img" aria-label={alt} className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice">
           <Art />
