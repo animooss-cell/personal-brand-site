@@ -25,5 +25,27 @@
       "binding": "WORKER_SELF_REFERENCE",
       "service": "personal-brand-site"
     }
-  ]
+  ],
+  // نسخه‌ی پیش‌نمایش: worker جدا با نام دیگر و فقط نشانی workers.dev (بدون دامنه‌ی aiabed.ir)، تا بدون اثر روی سایت زنده تست شود.
+  //   npx opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion && npx opennextjs-cloudflare deploy --env preview
+  // bindingها در wrangler به env ارث نمی‌رسند و این‌جا دوباره تعریف شده‌اند. باکت کش مشترک است، ولی کلیدها با
+  // BUILD_ID پیشوند می‌خورند و با کش نسخه‌ی اصلی قاطی نمی‌شوند. WORKER_SELF_REFERENCE به خودِ worker پیش‌نمایش اشاره می‌کند.
+  "env": {
+    "preview": {
+      "name": "personal-brand-site-preview",
+      "workers_dev": true,
+      "r2_buckets": [
+        {
+          "binding": "NEXT_INC_CACHE_R2_BUCKET",
+          "bucket_name": "personal-brand-site-cache"
+        }
+      ],
+      "services": [
+        {
+          "binding": "WORKER_SELF_REFERENCE",
+          "service": "personal-brand-site-preview"
+        }
+      ]
+    }
+  }
 }

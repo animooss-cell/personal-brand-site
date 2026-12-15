@@ -21,6 +21,41 @@ npx wrangler r2 bucket create personal-brand-site-cache
 
 پیشنهاد (اختیاری): برای deploy به‌جای `wrangler deploy` از `npx opennextjs-cloudflare deploy` استفاده کنید. این فرمان صفحه‌های ساخته‌شده در build را هم در R2 می‌ریزد (populateCache). بدون آن هم کار می‌کند، فقط هر صفحه بار اول یک بار روی Worker ساخته می‌شود.
 
+## تست روی نسخه‌ی پیش‌نمایش (بدون اثر روی سایت زنده)
+
+در `wrangler.jsonc` یک محیط `preview` تعریف شده است:
+
+- یک worker جدا به نام `personal-brand-site-preview`؛
+- فقط نشانی `*.workers.dev`، بدون دامنه‌ی aiabed.ir (دامنه فقط روی worker اصلی در داشبورد تنظیم است)؛
+- `WORKER_SELF_REFERENCE` روی خود همین worker پیش‌نمایش؛
+- همان باکت کش. کلیدهای کش با BUILD_ID پیشوند می‌خورند، پس با کش سایت زنده قاطی نمی‌شوند.
+
+روی کامپیوتر خودتان، در پوشه‌ی پروژه و روی همین شاخه:
+
+```bash
+git fetch origin && git checkout perf/cache-images
+npm ci
+npx wrangler login                     # فقط بار اول؛ در مرورگر وارد حساب Cloudflare شوید
+npx wrangler r2 bucket create personal-brand-site-cache   # فقط بار اول (نسخه‌ی R2)
+npx opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion
+npx opennextjs-cloudflare deploy --env preview
+```
+
+- **متغیرها:** متغیرهای `NEXT_PUBLIC_SUPABASE_*` هنگام build از `.env.local` خوانده و داخل کد گذاشته می‌شوند. برای پیش‌نمایش چیز دیگری لازم نیست.
+- **نشانی:** خروجی deploy نشانی پیش‌نمایش را چاپ می‌کند (`https://personal-brand-site-preview.<subdomain>.workers.dev`). بعد:
+  ```bash
+  node scripts/check-perf-deploy.mjs https://personal-brand-site-preview.<subdomain>.workers.dev
+  ```
+  و فهرست `post-deploy-checklist.md` را روی همین نشانی اجرا کنید.
+- **پاک کردن بعد از تست:**
+  ```bash
+  npx wrangler delete --env preview      # فقط personal-brand-site-preview؛ قبل از تأیید، نامی را که wrangler نشان می‌دهد بخوانید
+  ```
+- **هشدار:**
+  - پیش‌نمایش به **همان دیتابیس واقعی** وصل است. فرم‌هایی که در تست ارسال می‌کنید در جدول واقعی ثبت می‌شوند و ویرایش ادمین روی سایت زنده هم اثر دارد.
+  - نشانی workers.dev را جایی منتشر نکنید.
+- **ساخت خودکار شاخه‌ها:** «Workers Builds» برای شاخه‌های غیر main نسخه‌ی پیش‌نمایش (version) همان worker اصلی را می‌سازد. آن نسخه bindingهای worker اصلی را دارد و `WORKER_SELF_REFERENCE` در آن به نسخه‌ی زنده اشاره می‌کند. برای تست این PR، روش بالا (worker جدا) دقیق‌تر است.
+
 ## Cache Rule پیشنهادی Cloudflare (اختیاری، تأییدنشده)
 
 > کل سایت روی Worker اجرا می‌شود و Worker **پیش از** کش CDN اجرا می‌شود. پس Cache Rule معمولاً پاسخ HTML تولیدشده‌ی Worker را کش نمی‌کند. کش اصلی داخل خود Worker است: R2 به‌اضافه‌ی Cache API برای صفحه‌ها، و Cache API برای `/img`. این قانون فقط برای حالتی است که بخواهید آزمایش کنید.
