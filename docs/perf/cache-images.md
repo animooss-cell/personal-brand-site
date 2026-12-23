@@ -158,11 +158,76 @@ opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion && wrangler d
    - هزینه: حداکثر به تعداد صفحه‌های بازدیدشده نوشتن (≤ حدود ۱۲۲).
    - نام دقیق دکمه در داشبورد تأییدنشده است.
 2. **revalidate کوتاه‌تر برای یک گروه:** هزینه با فرمول بالا حساب می‌شود. مثلاً گروه C با ۲ ساعت، ۶۰ × ۱۲ = ۷۲۰ نوشتن در روز می‌شود و از بودجه بیرون می‌زند.
-3. **تازه‌سازی همان صفحه از پنل ادمین (revalidatePath بعد از ذخیره).** تغییر ساختاری است:
-   - ذخیره‌ی ادمین امروز مستقیم از مرورگر به Supabase می‌رود. یک مسیر سرور احرازهویت‌شده لازم است.
-   - به‌علاوه‌ی tag cache در OpenNext (D1 یا Durable Object).
-   - و چون نسخه‌های Cache API دیگر خودکار همگام نمی‌شوند، پاک کردن کش منطقه‌ای هم لازم است، که توکن Cache Purge به‌عنوان secret می‌خواهد.
-   - بنابراین در این PR انجام نشد.
+3. **تازه‌سازی همان صفحه از پنل ادمین (revalidatePath بعد از ذخیره).**
+   - قسمت اول (مسیر سرور احرازهویت‌شده که بعد از ذخیره/حذف پست revalidatePath صدا می‌زند) در PR #82 اضافه شد: `app/admin/blog/actions.ts`.
+   - قسمت دوم (tag cache واقعی + پاک کردن کش منطقه‌ای) در «On-Demand Revalidation» پایین همین فایل آمده.
+
+## On-Demand Revalidation: D1 Tag Cache و Cache Purge
+
+شاخه: `feat/d1-tag-cache-on-demand-revalidation`
+
+### چرا این لازم بود
+
+تا پیش از این PR، `open-next.config.ts` هیچ `tagCache`ای تنظیم نکرده بود، چون تنها فراخوان `revalidatePath` (در `app/admin/contacts/actions.ts`) فقط صفحه‌های داینامیک ادمین را هدف می‌گرفت که اصلاً کش نمی‌شوند. وقتی PR #82، `revalidatePath` را برای صفحه‌های عمومی ISR شده (`/blog`، `/blog/[slug]`، دسته‌ها، `/sitemap.xml`) هم اضافه کرد، این فراخوانی‌ها عملاً بی‌اثر بودند: پیش‌فرض پکیج `@opennextjs/cloudflare` بدون `tagCache` مقدار `"dummy"` است که هیچ وضعیت revalidate‌شده‌ای را ثبت نمی‌کند.
+
+### چه چیزی عوض شد
+
+- **Tag Cache:** `d1NextTagCache` (`@opennextjs/cloudflare/overrides/tag-cache/d1-next-tag-cache`) در `open-next.config.ts`. وضعیت revalidate هر تگ (مسیر) را در یک دیتابیس D1 ثبت می‌کند.
+  - این دقیقاً همان گزینه‌ای است که مستندات رسمی OpenNext برای «سایت کم‌ترافیک» توصیه می‌کند (جایگزین با ترافیک بالا: `doShardedTagCache` روی Durable Objects).
+- **Cache Purge:** `purgeCache({ type: "direct" })` در `open-next.config.ts`. وقتی `revalidatePath`/`revalidateTag` صدا زده شود، علاوه بر ثبت در D1، یک درخواست به Cloudflare API نسخه‌ی کش‌شده‌ی **همه‌ی دیتاسنترها** را برای همان تگ‌ها پاک می‌کند.
+  - **چرا لازم است:** کش منطقه‌ای (`withRegionalCache`) با `shouldLazilyUpdateOnCacheHit: false` روی هر برخورد موفق مستقیم از Cache API همان دیتاسنتر جواب می‌دهد، بدون اینکه D1/KV را چک کند (همین باعث صفر شدن خواندن‌های KV در تست محلی PR #79 شده بود). بدون purge، آن نسخه‌ی محلی تا پایان TTL خودش (برابر `revalidate` همان صفحه، یعنی تا ۱۲ ساعت) کهنه می‌ماند — یعنی ذخیره‌ی ادمین هنوز فوری دیده نمی‌شد، فقط خود KV درست می‌شد.
+  - از زمان نگارش این سند، Cloudflare پاک‌کردن کش با تگ (Purge by Tag) را برای همه‌ی پلن‌ها (نه فقط Enterprise) باز کرده؛ تأییدنشده برای حساب شما مشخصاً — اگر درخواست purge با خطای دسترسی برگشت، یعنی پلن فعلی این قابلیت را ندارد (رجوع کنید به «محدودیت‌ها» پایین).
+  - اگر credential پایین تنظیم نشود، purge فقط خطا لاگ می‌کند (`missing-credentials`)؛ ذخیره‌ی پست یا کش ISR معمولی خراب نمی‌شود.
+- **`shouldLazilyUpdateOnCacheHit` و `enableCacheInterception` بدون تغییر ماندند** (مقدار فعلی، `false` و `true`، با مستندات فعلی OpenNext برای این ترکیب هم‌خوان است؛ جزئیات در کامنت بالای `open-next.config.ts`).
+
+### مراحل راه‌اندازی (باید شما اجرا کنید؛ به حساب Cloudflare و `wrangler login` نیاز دارد)
+
+**مهم — ترتیب لازم:** `wrangler.jsonc` فعلاً `database_id` را با مقدار جای‌نگه‌دار `<DATABASE_ID>` دارد که یک شناسه‌ی واقعی نیست. اگر با همین مقدار merge/deploy شود، خود deploy (نه سایت زنده) شکست می‌خورد، چون Cloudflare API دیتابیسی با این شناسه پیدا نمی‌کند؛ نسخه‌ی جدید جایگزین نسخه‌ی زنده نمی‌شود (deploy ناموفق چیزی را روی سایت زنده عوض نمی‌کند)، ولی pipeline تا رفع این مشکل برای هر push بعدی هم قرمز می‌ماند. پس **مرحله‌ی ۱ و ۲ را حتماً قبل از merge این PR انجام دهید** (یا بعد از merge ولی قبل از اینکه push بعدی باعث deploy شود) — یا خودتان `<DATABASE_ID>` را در `wrangler.jsonc` با شناسه‌ی واقعی جایگزین کنید، یا شناسه را همین‌جا بفرستید تا در همین PR جایگزین کنم. مرحله‌ی ۳ تا ۵ (secretهای Cache Purge) را می‌توانید قبل یا بعد از merge، هر وقت خواستید انجام دهید — نبودشان باعث شکست deploy نمی‌شود، فقط purge تا آن موقع فقط لاگ می‌کند.
+
+۱. **ساخت دیتابیس D1:**
+   ```bash
+   npx wrangler d1 create personal-brand-site-tag-cache
+   ```
+   خروجی یک `database_id` می‌دهد؛ آن را جای `<DATABASE_ID>` در هر دو جای `wrangler.jsonc` (محیط اصلی و `env.preview`) بگذارید.
+
+۲. **ساخت جدول `revalidations`** (دقیقاً همان اسکیمایی که خود ابزار `opennextjs-cloudflare` موقع populate می‌سازد):
+   ```bash
+   npx wrangler d1 execute personal-brand-site-tag-cache --remote --command "CREATE TABLE IF NOT EXISTS revalidations (tag TEXT NOT NULL, revalidatedAt INTEGER NOT NULL, stale INTEGER, expire INTEGER default NULL, UNIQUE(tag) ON CONFLICT REPLACE);"
+   ```
+   یک‌بار کافی است (idempotent). چون `npm run deploy` از `wrangler deploy` مستقیم استفاده می‌کند (نه از دستور `opennextjs-cloudflare deploy`)، این جدول خودکار در هر deploy ساخته نمی‌شود — پس این دستور را همین حالا دستی اجرا کنید.
+
+۳. **ساخت API Token برای Cache Purge:** در داشبورد Cloudflare → My Profile → API Tokens → Create Token → از قالب «Create Custom Token»، دسترسی `Zone → Cache Purge → Purge` را روی zone مربوط به `aiabed.ir` بدهید.
+
+۴. **پیدا کردن Zone ID:** داشبورد Cloudflare → `aiabed.ir` → Overview → ستون سمت راست، «Zone ID».
+
+۵. **ثبت دو secret** (محیط اصلی؛ برای `env.preview` هم در صورت نیاز با `--env preview` تکرار کنید — اگر نزنید، purge روی پیش‌نمایش فقط خطا لاگ می‌کند و بی‌خطر نادیده گرفته می‌شود):
+   ```bash
+   npx wrangler secret put CACHE_PURGE_API_TOKEN
+   npx wrangler secret put CACHE_PURGE_ZONE_ID
+   ```
+
+۶. **deploy عادی** (`npm run deploy` یا push به main؛ چیزی در اسکریپت deploy عوض نشده).
+
+### مصرف D1 و تأثیر روی بودجه‌ی KV
+
+- **بدون تغییر در مصرف KV/ISR معمولی:** D1 tag cache و cache purge فقط وقتی صدا زده می‌شوند که کد صریحاً `revalidatePath`/`revalidateTag` بزند (یعنی ذخیره/انتشار/ویرایش/حذف پست در پنل ادمین، یا حذف پیام تماس). بازسازی زمانی معمولی ISR (stale-while-revalidate) هرگز این مسیر را صدا نمی‌زند — این را از کد خود `@opennextjs/aws` تأیید کردم: نوشتن تگ‌ها (`updateTagsOnSet`) برای تگ‌کش‌های «nextMode» مثل D1 از ابتدا رد می‌شود و فقط فراخوانی صریح `revalidateTag`/`revalidatePath` مسیر نوشتن را فعال می‌کند.
+- **یعنی حجم مصرف به فعالیت ادمین بسته است، نه به بازدید سایت:** هر ذخیره/حذف پست یک دسته (batch) نوشتن در D1 (حدود ۱۵ تا ۲۰ ردیف برای تگ‌های آن پست) + یک درخواست purge (با همان تگ‌ها، زیر سقف ۱۰۰ تگ در هر درخواست) ایجاد می‌کند.
+- **سقف پلن رایگان D1:** ۵ میلیون خواندن و ۱۰۰ هزار نوشتن در روز.
+- **سقف نرخ Cache Purge (پلن رایگان):** حدود ۵ درخواست در دقیقه. اگر چند پست را خیلی سریع پشت‌سرهم ذخیره کنید (در عرض چند ثانیه)، ممکن است یکی از درخواست‌های purge با خطای rate-limit رد شود (فقط لاگ می‌شود، ذخیره‌ی پست خراب نمی‌شود)؛ آن صفحه‌ی خاص تا پایان TTL کش منطقه‌ای کهنه می‌ماند.
+- **تصحیح — خواندن D1 فقط به فعالیت ادمین بسته نیست:** کد `@opennextjs/aws` (`adapters/cache.js`) نشان می‌دهد که هر بار کش منطقه‌ای miss بخورد و یک ورودی از KV خوانده شود، همان مسیر داخلی (`getIncrementalCache`) تگ‌کش (D1) را هم چک می‌کند (`hasBeenRevalidated`/`isStale`) — این مستقل از ذخیره‌ی ادمین است و با همان نرخی اتفاق می‌افتد که جدول «برآورد بدترین حالت نوشتن» بالا برای بازسازی/نوشتن KV حساب کرده (یعنی با بازدید سایت، نه فقط فعالیت ادمین). پس خواندن D1 تقریباً هم‌مرتبه‌ی همان عدد (حداکثر چندصد در روز، نه میلیون‌ها) است — باز هم خیلی دور از سقف ۵ میلیونی. آنچه واقعاً فقط به فعالیت ادمین بسته است، **نوشتن** D1 و **درخواست‌های purge** هستند (چون `writeTags` فقط از `revalidateTag`/`revalidatePath` صدا زده می‌شود، نه از بازسازی زمانی معمولی ISR — این بخش بدون تغییر درست است).
+- **خواندن KV/regional cache روی برخورد (hit):** چون `shouldLazilyUpdateOnCacheHit` همچنان `false` است، یک برخورد موفق با کش منطقه‌ای (اکثر بازدیدها، چون TTL همان `revalidate` صفحه است) هیچ خواندن اضافه‌ای از D1/KV ایجاد نمی‌کند — فقط miss (بعد از انقضای TTL همان دیتاسنتر) این خواندن را دارد.
+
+### محدودیت‌ها و چیزهای تأییدنشده
+
+- **اگر پلن Cloudflare شما Purge by Tag را پشتیبانی نکند:** درخواست purge با خطا برمی‌گردد (فقط لاگ می‌شود). آن وقت فقط D1 درست کار می‌کند؛ یعنی بازدیدکننده‌ای که به دیتاسنتری با نسخه‌ی قدیمیِ هنوز-در-TTL می‌رسد همچنان تا پایان TTL (حداکثر ۱۲ ساعت) نسخه‌ی قدیمی را می‌بیند، ولی بازدیدکننده‌ای که به دیتاسنتر بدون کش محلی (یا بعد از انقضای TTL) می‌رسد بلافاصله نسخه‌ی تازه را می‌بیند. این را روی حساب واقعی تأیید نکرده‌ام.
+- **اگر binding `NEXT_TAG_CACHE_D1` یا جدول `revalidations` وجود نداشته باشد:** `d1NextTagCache` این حالت را داخلی مدیریت می‌کند (`isDisabled`) و فقط لاگ می‌کند؛ کرش یا ۵۰۰ نمی‌دهد. کش ISR معمولی (زمانی) هم تحت تأثیر قرار نمی‌گیرد، چون این دو مستقل‌اند.
+- **اجرای واقعی دستورهای بالا و تست end-to-end روی پیش‌نمایش/سایت زنده:** انجام نشده (نیاز به `wrangler login` با حساب شما دارد).
+
+**چه چیزی لوکال (بدون داده‌ی زنده و بدون `wrangler login`) تست شد:** خودِ مکانیزم D1NextModeTagCache (همان کلاسی که `d1NextTagCache` را می‌سازد) با یک worker کوچک و مجزا و یک دیتابیس D1 لوکال (`wrangler dev --local` + `wrangler d1 execute --local`، بدون نیاز به حساب Cloudflare). نتیجه:
+1. قبل از هر `writeTags`: `isStale`/`hasBeenRevalidated` درست `false` برمی‌گردانند (جدول خالی).
+2. بعد از `writeTags([{ tag, expire: Date.now() }])`: `hasBeenRevalidated` برای همان تگ `true` می‌شود و `getLastRevalidated` همان timestamp را برمی‌گرداند.
+
+این یعنی اسکیمای جدول و کد نوشتن/خواندن تگ دقیقاً همان‌طور کار می‌کند که کد `@opennextjs/aws` (بالا) برای تصمیم «این صفحه را دوباره بساز» انتظار دارد. **چیزی که این تست نشان نمی‌دهد:** کل مسیر پنل ادمین → Supabase → `revalidatePath` → این مکانیزم (چون پنل ادمین و رندر صفحه‌ها به Supabase واقعی نیاز دارند که اینجا در دسترس نیست)، و cache purge واقعی (چون به zone واقعی Cloudflare نیاز دارد). آن دو بخش فقط با `wrangler login` و حساب واقعی شما قابل تست‌اند.
 
 ## تست روی نسخه‌ی پیش‌نمایش (بدون اثر روی سایت زنده)
 

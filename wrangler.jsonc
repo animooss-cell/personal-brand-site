@@ -19,6 +19,16 @@
       "id": "c0b9d6ead5684165b80abd641eb3667e"
     }
   ],
+  // تگ‌کش revalidate فوری (open-next.config.ts) در D1: جدول revalidations که با دستورهای بخش
+  // «On-Demand Revalidation» در docs/perf/cache-images.md ساخته می‌شود. <DATABASE_ID> را بعد از
+  // «wrangler d1 create» با شناسه‌ی واقعی جایگزین کنید؛ database_id شناسه‌ی منبع است، نه رمز.
+  "d1_databases": [
+    {
+      "binding": "NEXT_TAG_CACHE_D1",
+      "database_id": "6b7c8425-4752-40f6-bfc9-506b6b9eec9b",
+      "database_name": "personal-brand-site-tag-cache"
+    }
+  ],
   // بازسازی پس‌زمینه‌ی صفحه‌های ISR (memory queue) به خود همین worker درخواست می‌فرستد
   "services": [
     {
@@ -40,6 +50,15 @@
         {
           "binding": "NEXT_INC_CACHE_KV",
           "id": "c0b9d6ead5684165b80abd641eb3667e"
+        }
+      ],
+      // همان دیتابیس D1 نسخه‌ی اصلی؛ کلیدهای جدول revalidations هم با BUILD_ID پیشوند می‌خورند،
+      // پس ردیف‌های پیش‌نمایش با سایت زنده قاطی نمی‌شوند (فقط پاک نمی‌شوند؛ رجوع کنید به داکیومنت).
+      "d1_databases": [
+        {
+          "binding": "NEXT_TAG_CACHE_D1",
+          "database_id": "6b7c8425-4752-40f6-bfc9-506b6b9eec9b",
+          "database_name": "personal-brand-site-tag-cache"
         }
       ],
       "services": [
