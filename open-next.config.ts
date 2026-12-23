@@ -1,6 +1,8 @@
 import { defineCloudflareConfig } from "@opennextjs/cloudflare";
 import { withRegionalCache } from "@opennextjs/cloudflare/overrides/incremental-cache/regional-cache";
 import memoryQueue from "@opennextjs/cloudflare/overrides/queue/memory-queue";
+import d1NextTagCache from "@opennextjs/cloudflare/overrides/tag-cache/d1-next-tag-cache";
+import { purgeCache } from "@opennextjs/cloudflare/overrides/cache-purge/index";
 import { kvPageCache } from "./lib/cache/kv-page-cache";
 
 // کش ISR روی Cloudflare. بدون این تنظیم، OpenNext کش «dummy» دارد و هر صفحه‌ی ISR در هر درخواست دوباره ساخته می‌شود.
@@ -9,12 +11,19 @@ import { kvPageCache } from "./lib/cache/kv-page-cache";
 // - withRegionalCache: یک نسخه در Cache API همان دیتاسنتر.
 //   shouldLazilyUpdateOnCacheHit: false؛ پیش‌فرض (true) در هر برخورد با کش منطقه‌ای یک خواندن پس‌زمینه از KV
 //   انجام می‌دهد. اندازه‌گیری محلی: ۱۸ خواندن KV برای هر بازدید صفحه‌ی اصلی (prefetch لینک‌ها) در برابر ۰.
-//   این همگام‌سازی فقط برای revalidate دستی (revalidatePath/Tag) لازم است که صفحه‌های عمومی ندارند.
-//   نسخه‌ی هر دیتاسنتر حداکثر به اندازه‌ی revalidate همان صفحه نگه داشته می‌شود.
+//   با تنظیم purge پایین، همگام‌سازی کش منطقه‌ای به‌جای این خواندن‌های پس‌زمینه با purge مستقیم انجام می‌شود،
+//   پس این مقدار false می‌ماند (رجوع کنید به بخش «On-Demand Revalidation» در docs/perf/cache-images.md).
 // - queue: بازسازی پس‌زمینه‌ی صفحه‌ی کهنه (stale-while-revalidate) با سرویس WORKER_SELF_REFERENCE.
 // - enableCacheInterception: پاسخ صفحه‌ی کش‌شده پیش از اجرای کامل Next برگردانده می‌شود (اثرش روی TTFB واقعی اندازه‌گیری نشده).
-// tagCache لازم نیست: صفحه‌های عمومی فقط revalidate زمانی دارند؛ تنها revalidatePath سایت
-// (app/admin/contacts/actions.ts) صفحه‌های داینامیک ادمین را هدف می‌گیرد که اصلاً کش نمی‌شوند.
+// - tagCache (d1NextTagCache): برای revalidate فوری (revalidatePath/Tag که app/admin/blog/actions.ts و
+//   app/admin/contacts/actions.ts صدا می‌زنند) لازم است؛ بدون آن این فراخوانی‌ها روی کش واقعی اثری ندارند
+//   (پیش‌فرض بدون تنظیم، تگ‌کش «dummy» است). نیاز به دیتابیس D1 با binding به اسم NEXT_TAG_CACHE_D1 و
+//   جدول revalidations در wrangler.jsonc دارد (رجوع کنید به بخش «On-Demand Revalidation» در docs/perf/cache-images.md).
+// - cachePurge: چون کش منطقه‌ای (بالا) روی هر برخورد موفق به‌جای خواندن از KV/D1 مستقیم از Cache API جواب
+//   می‌دهد، بدون purge نسخه‌ی هر دیتاسنتر تا پایان TTL خودش (برابر revalidate همان صفحه) کهنه می‌ماند. purgeCache
+//   با یک درخواست به Cloudflare API نسخه‌ی کش‌شده‌ی همه‌ی دیتاسنترها را برای تگ‌های revalidate‌شده پاک می‌کند.
+//   نیاز به دو secret دارد: CACHE_PURGE_API_TOKEN و CACHE_PURGE_ZONE_ID (رجوع کنید به docs/perf/cache-images.md).
+//   بدون این دو secret، purge فقط خطا لاگ می‌کند و هیچ درخواستی قطع نمی‌شود.
 export default defineCloudflareConfig({
   incrementalCache: withRegionalCache(kvPageCache, {
     mode: "long-lived",
@@ -22,4 +31,6 @@ export default defineCloudflareConfig({
   }),
   queue: memoryQueue,
   enableCacheInterception: true,
+  tagCache: d1NextTagCache,
+  cachePurge: purgeCache({ type: "direct" }),
 });
