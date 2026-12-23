@@ -28,6 +28,9 @@ import type { IncrementalCache } from "@opennextjs/aws/types/overrides.js";
 const regionalPageCache = withRegionalCache(kvPageCache, {
   mode: "long-lived",
   shouldLazilyUpdateOnCacheHit: false,
+  // با purge فعال، پیش‌فرض بررسی تگ‌ها را روی کش منطقه‌ای رد می‌کند؛ روی سایت زنده صفحه‌ی قدیمی پاک
+  // نمی‌شد، پس هر برخورد با D1 مقایسه می‌شود (یک خواندن D1).
+  bypassTagCacheOnCacheHit: false,
 });
 
 // نتیجه‌ی fetchها نباید به کش منطقه‌ای برسد: withRegionalCache آن را در Cache API نگه می‌دارد
