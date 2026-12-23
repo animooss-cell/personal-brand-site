@@ -4,6 +4,7 @@ import memoryQueue from "@opennextjs/cloudflare/overrides/queue/memory-queue";
 import d1NextTagCache from "@opennextjs/cloudflare/overrides/tag-cache/d1-next-tag-cache";
 import { purgeCache } from "@opennextjs/cloudflare/overrides/cache-purge/index";
 import { kvPageCache } from "./lib/cache/kv-page-cache";
+import type { IncrementalCache } from "@opennextjs/aws/types/overrides.js";
 
 // کش ISR روی Cloudflare. بدون این تنظیم، OpenNext کش «dummy» دارد و هر صفحه‌ی ISR در هر درخواست دوباره ساخته می‌شود.
 // - incrementalCache: صفحه‌ها در Workers KV (فضای NEXT_INC_CACHE_KV در wrangler.jsonc) ذخیره می‌شوند.
@@ -24,11 +25,24 @@ import { kvPageCache } from "./lib/cache/kv-page-cache";
 //   با یک درخواست به Cloudflare API نسخه‌ی کش‌شده‌ی همه‌ی دیتاسنترها را برای تگ‌های revalidate‌شده پاک می‌کند.
 //   نیاز به دو secret دارد: CACHE_PURGE_API_TOKEN و CACHE_PURGE_ZONE_ID (رجوع کنید به docs/perf/cache-images.md).
 //   بدون این دو secret، purge فقط خطا لاگ می‌کند و هیچ درخواستی قطع نمی‌شود.
+const regionalPageCache = withRegionalCache(kvPageCache, {
+  mode: "long-lived",
+  shouldLazilyUpdateOnCacheHit: false,
+});
+
+// نتیجه‌ی fetchها نباید به کش منطقه‌ای برسد: withRegionalCache آن را در Cache API نگه می‌دارد
+// (حتی وقتی kvPageCache ذخیره‌اش نمی‌کند) و بازسازی بعد از ویرایش ادمین داده‌ی قدیمی را دوباره می‌خواند.
+const pageOnlyCache: IncrementalCache = {
+  name: regionalPageCache.name,
+  get: async (key, cacheType) => (cacheType === "fetch" ? null : regionalPageCache.get(key, cacheType)),
+  set: async (key, value, cacheType) => {
+    if (cacheType !== "fetch") await regionalPageCache.set(key, value, cacheType);
+  },
+  delete: (key) => regionalPageCache.delete(key),
+};
+
 export default defineCloudflareConfig({
-  incrementalCache: withRegionalCache(kvPageCache, {
-    mode: "long-lived",
-    shouldLazilyUpdateOnCacheHit: false,
-  }),
+  incrementalCache: pageOnlyCache,
   queue: memoryQueue,
   enableCacheInterception: true,
   tagCache: d1NextTagCache,
