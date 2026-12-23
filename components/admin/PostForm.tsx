@@ -10,6 +10,7 @@ import { Post } from "@/lib/types";
 import { BLOG_CATEGORIES } from "@/lib/categories";
 import TipTapEditor from "@/components/admin/TipTapEditor";
 import { Upload, Save, Trash2 } from "lucide-react";
+import { revalidateBlogCaches } from "@/app/admin/blog/actions";
 
 
 export default function PostForm({ post }: { post?: Post }) {
@@ -114,6 +115,20 @@ export default function PostForm({ post }: { post?: Post }) {
       return;
     }
 
+    // تازه‌سازی فوری کش صفحه‌های عمومی؛ خطای آن ذخیره‌ی موفق پست را متوقف نمی‌کند.
+    try {
+      await revalidateBlogCaches({
+        slug: finalSlug,
+        category: payload.category,
+        status,
+        previousSlug: isEdit ? post!.slug : undefined,
+        previousCategory: isEdit ? (post!.category ?? null) : undefined,
+        previousStatus: isEdit ? post!.status : undefined,
+      });
+    } catch (revalidateError) {
+      console.error("revalidateBlogCaches failed:", revalidateError);
+    }
+
     router.push("/admin/blog");
     router.refresh();
   }
@@ -122,6 +137,17 @@ export default function PostForm({ post }: { post?: Post }) {
     if (!post) return;
     if (!confirm("از حذف این پست مطمئن هستید؟")) return;
     await supabase.from("posts").delete().eq("id", post.id);
+
+    try {
+      await revalidateBlogCaches({
+        slug: post.slug,
+        category: post.category ?? null,
+        status: post.status,
+      });
+    } catch (revalidateError) {
+      console.error("revalidateBlogCaches failed:", revalidateError);
+    }
+
     router.push("/admin/blog");
     router.refresh();
   }
