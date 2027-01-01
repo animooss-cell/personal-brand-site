@@ -1,5 +1,5 @@
 import { createStaticClient } from "@/lib/supabase/static";
-import { getAboutContent, getSettings } from "@/lib/data";
+import { getAboutContent, getHeldCourses, getSettings } from "@/lib/data";
 import type { AboutTimelineItem } from "@/lib/types";
 import { ENTITY_STATEMENT_FA, PR_COURSE_NAME, SOCIAL_PROFILES, STARTUP_WEEKEND_CITIES, STARTUP_WEEKEND_ROLE, joinFa } from "@/lib/site";
 import { mdHeading, mdJoin, mdLink, mdList } from "@/lib/markdown";
@@ -112,12 +112,22 @@ export const WORK_PRINCIPLES = [
 
 export type AboutTimelineEntry = { id?: string; title: string; place: string };
 
+// دوره‌های «برگزار شده» از پنل ادمین، به همان شکل ردیف‌های Timeline.
+function heldCourseTimelineEntries(courses: Awaited<ReturnType<typeof getHeldCourses>>): AboutTimelineEntry[] {
+  return courses.map((c) => ({
+    id: `held-course-${c.id}`,
+    title: `مدرس دوره‌ی «${c.title}»`,
+    place: [c.client_name, c.audience].filter(Boolean).join("، "),
+  }));
+}
+
 export async function getAboutPageData() {
   const supabase = createStaticClient();
-  const [a, s, { data: timelineRows }] = await Promise.all([
+  const [a, s, { data: timelineRows }, heldCourses] = await Promise.all([
     getAboutContent(),
     getSettings(),
     supabase.from("about_timeline").select("*").order("position"),
+    getHeldCourses(),
   ]);
   const timeline = (timelineRows ?? []) as AboutTimelineItem[];
 
@@ -138,7 +148,10 @@ export async function getAboutPageData() {
     aiExpertise,
     specialties: a?.specialties?.length ? a.specialties : defaultSpecialties,
     collaborations: a?.collaborations?.length ? a.collaborations : defaultCollaborations,
-    timelineItems: (timeline.length ? timeline : defaultTimeline) as AboutTimelineEntry[],
+    timelineItems: [
+      ...((timeline.length ? timeline : defaultTimeline) as AboutTimelineEntry[]),
+      ...heldCourseTimelineEntries(heldCourses),
+    ],
     socialLinks,
     phoneNumbers: a?.phone_numbers?.length ? a.phone_numbers : defaultPhoneNumbers,
   };

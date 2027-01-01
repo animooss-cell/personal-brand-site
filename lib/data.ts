@@ -194,6 +194,18 @@ export const getPublishedCourses = cache(async (): Promise<Course[]> => {
 // آن دوره‌ها فقط در /services/courses و صفحه‌ی بسته فهرست می‌شوند.
 export const getGeneralCourses = cache(async (): Promise<Course[]> => (await getPublishedCourses()).filter((c) => c.program !== PACKAGE_PROGRAM));
 
+// دوره‌های «برگزار شده»: برای نمایش خودکار در «درباره من» و «نمونه‌کارها» بدون نیاز به ثبت دستی جدا.
+export const getHeldCourses = cache(async (): Promise<Course[]> => {
+  const supabase = createStaticClient();
+  const { data } = await supabase
+    .from("courses")
+    .select("*")
+    .eq("status", "published")
+    .eq("held", true)
+    .order("position");
+  return (data ?? []) as Course[];
+});
+
 export const getCourseBySlug = cache(async (slug: string): Promise<Course | null> => {
   const supabase = createStaticClient();
   const { data } = await supabase

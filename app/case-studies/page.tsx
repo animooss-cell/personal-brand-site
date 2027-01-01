@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { SITE_URL } from "@/lib/site";
 import { personRef } from "@/lib/schema";
+import { getHeldCourses } from "@/lib/data";
 import {
   CASE_STUDIES,
   CASE_STUDIES_FAQ,
@@ -33,6 +34,7 @@ import {
   caseStudyPath,
   caseStudyUrl,
   coursePath,
+  getCaseStudyForCourse,
 } from "@/lib/case-studies";
 import { buildBreadcrumbJsonLd, serializeJsonLd } from "@/lib/post-content";
 import { toWhatsappHref } from "@/lib/social";
@@ -69,7 +71,13 @@ const TARGET_INDUSTRIES = [
   { name: "استارتاپ‌ها و شرکت‌های دانش‌بنیان", desc: "طراحی بوم مدل کسب‌وکار و رشد", icon: Rocket },
 ];
 
-export default function CaseStudiesPage() {
+export const revalidate = 43200;
+
+export default async function CaseStudiesPage() {
+  // دوره‌های «برگزار شده»‌ای که در پنل ادمین علامت خورده‌اند و هنوز نمونه‌کار دستی جداگانه‌ای در کد ندارند.
+  const heldCourses = await getHeldCourses();
+  const autoCaseStudies = heldCourses.filter((c) => !getCaseStudyForCourse(c.slug));
+
   const collectionJsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -532,6 +540,60 @@ export default function CaseStudiesPage() {
           ))}
         </div>
       </section>
+
+      {/* دوره‌های برگزار شده‌ی ثبت‌شده در پنل ادمین (خودکار، بدون نمونه‌کار دستی جداگانه) */}
+      {autoCaseStudies.length > 0 && (
+        <section className="mx-auto max-w-6xl px-4 py-8 md:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-10">
+            <span className="text-xs font-bold text-brand-600 dark:text-brand-400 uppercase tracking-wider">
+              دوره‌های اخیر
+            </span>
+            <h2 className="text-2xl font-black text-slate-900 dark:text-white md:text-3xl mt-1">
+              دوره‌های اخیراً برگزارشده
+            </h2>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2">
+            {autoCaseStudies.map((c) => (
+              <article
+                key={c.id}
+                className="group flex flex-col justify-between rounded-3xl border border-gray-200 bg-white p-7 shadow-sm transition-all duration-200 hover:shadow-lg hover:border-brand-500/50 dark:border-slate-800 dark:bg-slate-900"
+              >
+                <div>
+                  {(c.client_name || c.audience) && (
+                    <span className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700 dark:bg-brand-900/40 dark:text-brand-300">
+                      <Building2 className="h-3.5 w-3.5" />
+                      {c.client_name || c.audience}
+                    </span>
+                  )}
+
+                  <h3 className="text-lg font-black text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors leading-snug mb-3">
+                    <Link href={coursePath(c.slug)} className="focus:outline-none">
+                      {c.title}
+                    </Link>
+                  </h3>
+
+                  {c.description && (
+                    <p className="text-xs leading-6 text-slate-600 dark:text-slate-300 mb-5 line-clamp-3">
+                      {c.description}
+                    </p>
+                  )}
+                </div>
+
+                <div className="pt-4 border-t border-gray-100 dark:border-slate-800 flex items-center justify-end">
+                  <Link
+                    href={coursePath(c.slug)}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300 transition-colors"
+                  >
+                    مشاهده دوره
+                    <ChevronLeft className="h-4 w-4" />
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* متدولوژی ۴ مرحله‌ای پیاده‌سازی و سنجش اثربخشی (4-Step Connected Workflow) */}
       <section className="mx-auto max-w-6xl px-4 py-12 md:px-8">

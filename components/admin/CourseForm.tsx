@@ -10,6 +10,7 @@ import { Course } from "@/lib/types";
 import TipTapEditor from "@/components/admin/TipTapEditor";
 import TagListEditor from "@/components/admin/TagListEditor";
 import { Save, Upload, Trash2 } from "lucide-react";
+import { revalidateHeldCourseCaches } from "@/app/admin/courses/actions";
 
 const inputClass =
   "w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand";
@@ -31,6 +32,8 @@ export default function CourseForm({ course }: { course?: Course }) {
   const [duration, setDuration] = useState(course?.duration ?? "");
   const [level, setLevel] = useState(course?.level ?? "مقدماتی");
   const [status, setStatus] = useState<"draft" | "published">(course?.status ?? "draft");
+  const [held, setHeld] = useState(course?.held ?? false);
+  const [clientName, setClientName] = useState(course?.client_name ?? "");
 
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -82,6 +85,8 @@ export default function CourseForm({ course }: { course?: Course }) {
       duration: duration || null,
       level: level || null,
       status,
+      held,
+      client_name: clientName || null,
     };
 
     const query = isEdit
@@ -100,6 +105,13 @@ export default function CourseForm({ course }: { course?: Course }) {
       return;
     }
 
+    // تازه‌سازی فوری کش «درباره من» و «نمونه‌کارها»؛ خطای آن ذخیره‌ی موفق دوره را متوقف نمی‌کند.
+    try {
+      await revalidateHeldCourseCaches(finalSlug);
+    } catch (revalidateError) {
+      console.error("revalidateHeldCourseCaches failed:", revalidateError);
+    }
+
     router.push("/admin/courses");
     router.refresh();
   }
@@ -108,6 +120,13 @@ export default function CourseForm({ course }: { course?: Course }) {
     if (!course) return;
     if (!confirm("از حذف این دوره مطمئن هستید؟")) return;
     await supabase.from("courses").delete().eq("id", course.id);
+    if (course.held) {
+      try {
+        await revalidateHeldCourseCaches(course.slug);
+      } catch (revalidateError) {
+        console.error("revalidateHeldCourseCaches failed:", revalidateError);
+      }
+    }
     router.push("/admin/courses");
     router.refresh();
   }
@@ -190,6 +209,33 @@ export default function CourseForm({ course }: { course?: Course }) {
             <option value="draft">پیش‌نویس</option>
             <option value="published">منتشرشده</option>
           </select>
+        </div>
+
+        <div className="rounded-2xl border border-gray-200 bg-white p-6">
+          <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-700">
+            <input
+              type="checkbox"
+              checked={held}
+              onChange={(e) => setHeld(e.target.checked)}
+              className="h-4 w-4 rounded border-gray-300 text-brand focus:ring-brand"
+            />
+            این دوره برگزار شده است
+          </label>
+          <p className="mt-1 text-xs text-slate-500">
+            در صورت فعال بودن، این دوره خودکار در «درباره من» و «نمونه‌کارها» نیز نشان داده می‌شود.
+          </p>
+
+          {held && (
+            <>
+              <label className={`mt-4 ${labelClass}`}>نام مشتری / سازمان</label>
+              <input
+                value={clientName}
+                onChange={(e) => setClientName(e.target.value)}
+                placeholder="مثلاً شرکت گهرحدید سیرجان"
+                className={inputClass}
+              />
+            </>
+          )}
         </div>
 
         <div className="rounded-2xl border border-gray-200 bg-white p-6">

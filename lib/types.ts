@@ -54,6 +54,10 @@ export type Course = {
   program?: string | null;
   track?: string | null;
   syllabus_pdf?: string | null;
+  // این دوره برگزار شده است؛ اگر true باشد (و منتشر شده باشد) خودکار در «درباره من»
+  // و «نمونه‌کارها» نشان داده می‌شود (supabase/migration_course_held.sql).
+  held?: boolean;
+  client_name?: string | null;
 };
 
 // فرمی که پیام از آن آمده (ستون contacts.source)
