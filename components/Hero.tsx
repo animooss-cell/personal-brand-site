@@ -55,7 +55,7 @@ export default async function Hero() {
                   </div>
                 ))}
               </div>
-              <p className="mt-3 text-xs text-slate-400">{trustText}</p>
+              {trustText && <p className="mt-3 text-xs text-slate-400">{trustText}</p>}
             </div>
           </div>
 

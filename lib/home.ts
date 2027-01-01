@@ -11,7 +11,11 @@ const toPersianDigits = (s: string) => s.replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷
 
 export const HERO_LEAD =
   "هر کسب‌وکاری جایی گیر می‌کند. کمک می‌کنم بفهمید کجای کار هستید، چرا گیر کرده‌اید و دقیقاً چه باید بکنید.";
-export const HERO_TRUST_ITEMS = ["+۱۰ سال تجربه", `${STARTUP_WEEKEND_ROLE} استارتاپ ویکند`, "آموزش در فولاد خوزستان"];
+export const HERO_TRUST_ITEMS = [
+  "+۱۰ سال تجربه در رشد کسب‌وکارهای نوپا",
+  `${STARTUP_WEEKEND_ROLE} استارتاپ ویکند`,
+  "آموزش هوش مصنوعی در سازمان‌ها و صنایع",
+];
 
 export async function getHeroContent() {
   const s = await getSettings();
@@ -26,7 +30,7 @@ export async function getHeroContent() {
     image: s?.hero_image || "https://images.unsplash.com/photo-1551836022-d5d88e9218df?w=800&q=80",
     primaryCta: s?.hero_primary_cta || "رزرو جلسه مشاوره رایگان",
     secondaryCta: s?.hero_secondary_cta || "مطالعه مقالات",
-    trustText: s?.hero_trust_text || "مورد اعتماد بیش از ۵۰۰ کسب‌وکار",
+    trustText: s?.hero_trust_text || "",
   };
 }
 
