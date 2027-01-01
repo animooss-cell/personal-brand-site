@@ -11,7 +11,11 @@ const toPersianDigits = (s: string) => s.replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷
 
 export const HERO_LEAD =
   "هر کسب‌وکاری جایی گیر می‌کند. کمک می‌کنم بفهمید کجای کار هستید، چرا گیر کرده‌اید و دقیقاً چه باید بکنید.";
-export const HERO_TRUST_ITEMS = ["+۱۰ سال تجربه", `${STARTUP_WEEKEND_ROLE} استارتاپ ویکند`, "آموزش در فولاد خوزستان"];
+export const HERO_TRUST_ITEMS = [
+  "+۱۰ سال تجربه در رشد کسب‌وکارهای نوپا",
+  `${STARTUP_WEEKEND_ROLE} استارتاپ ویکند`,
+  "آموزش هوش مصنوعی در سازمان‌ها و صنایع",
+];
 
 export async function getHeroContent() {
   const s = await getSettings();
