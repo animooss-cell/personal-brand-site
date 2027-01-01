@@ -30,7 +30,7 @@ export const SITE_NAME = "عبدالله احمدیان | مشاور هوش مص
 // جمله‌ی معرفی یکسان (Entity Statement). llms.txt، description اسکیمای Person، فوتر و صفحه‌ی درباره
 // همه از همین دو ثابت می‌خوانند تا متن همه‌جا عیناً یکی باشد.
 export const ENTITY_STATEMENT_FA =
-  "عبدالله احمدیان، مدرس و مشاور هوش مصنوعی سازمانی در اهواز؛ مدرس دوره‌های هوش مصنوعی کارکنان فولاد خوزستان.";
+  "عبدالله احمدیان، مدرس دوره‌های تخصصی هوش مصنوعی سازمانی در اهواز و مشاور پیاده‌سازی هوش مصنوعی در فرایندهای سازمان شما.";
 export const ENTITY_STATEMENT_EN =
   "Abdollah Ahmadian — corporate AI trainer and consultant based in Ahvaz, Iran; AI instructor for Khuzestan Steel (Foolad Khuzestan) staff.";
 
