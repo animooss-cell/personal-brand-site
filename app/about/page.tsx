@@ -34,7 +34,7 @@ import {
 import type { Metadata } from "next";
 import AboutContactForm from "@/components/AboutContactForm";
 import FaqAccordion from "@/components/FaqAccordion";
-import { ENTITY_STATEMENT_FA, SITE_URL } from "@/lib/site";
+import { SITE_URL } from "@/lib/site";
 import { getAboutPageData, ABOUT_FAQ, WORK_PRINCIPLES } from "@/lib/about";
 import { buildPersonJsonLd, buildAboutProfilePageJsonLd } from "@/lib/schema";
 import { toWhatsappHref } from "@/lib/social";
@@ -225,14 +225,14 @@ export default async function AboutPage() {
 
               {/* گزاره هویتی رسمی */}
               <div className="mt-5 rounded-2xl border border-white/10 bg-white/5 p-4 text-sm leading-7 text-slate-200 backdrop-blur-sm md:text-base md:leading-8">
-                {ENTITY_STATEMENT_FA}
+                عبدالله احمدیان، مدرس دوره‌های تخصصی هوش مصنوعی سازمانی در اهواز و مشاور پیاده‌سازی هوش مصنوعی در فرایندهای سازمان شما.
               </div>
 
               {/* نقاط تمایز کلیدی */}
               <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2.5 text-xs md:text-sm text-slate-300">
                 <div className="flex items-center gap-1.5">
                   <CheckCircle2 className="h-4 w-4 text-brand-400 shrink-0" />
-                  <span>۵ دوره تخصصی در فولاد خوزستان و اکسین</span>
+                  <span>برگزاری دوره‌های تخصصی هوش مصنوعی برای شرکت‌ها و صنایعی همچون فولاد خوزستان&nbsp;- فولاد اکسین خوزستان&nbsp;- گهر حدید سیرجان</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <CheckCircle2 className="h-4 w-4 text-brand-400 shrink-0" />
