@@ -30,7 +30,7 @@ export async function getHeroContent() {
     image: s?.hero_image || "https://images.unsplash.com/photo-1551836022-d5d88e9218df?w=800&q=80",
     primaryCta: s?.hero_primary_cta || "رزرو جلسه مشاوره رایگان",
     secondaryCta: s?.hero_secondary_cta || "مطالعه مقالات",
-    trustText: s?.hero_trust_text || "مورد اعتماد بیش از ۵۰۰ کسب‌وکار",
+    trustText: s?.hero_trust_text || "",
   };
 }
 
