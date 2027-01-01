@@ -232,7 +232,7 @@ export default async function AboutPage() {
               <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2.5 text-xs md:text-sm text-slate-300">
                 <div className="flex items-center gap-1.5">
                   <CheckCircle2 className="h-4 w-4 text-brand-400 shrink-0" />
-                  <span>۵ دوره تخصصی در فولاد خوزستان و اکسین</span>
+                  <span>برگزاری دوره‌های تخصصی هوش مصنوعی برای شرکت‌ها و صنایعی همچون فولاد خوزستان&nbsp;- فولاد اکسین خوزستان&nbsp;- گهر حدید سیرجان</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <CheckCircle2 className="h-4 w-4 text-brand-400 shrink-0" />
