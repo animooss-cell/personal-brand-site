@@ -39,7 +39,8 @@ import { getAboutPageData, ABOUT_FAQ, WORK_PRINCIPLES } from "@/lib/about";
 import { buildPersonJsonLd, buildAboutProfilePageJsonLd } from "@/lib/schema";
 import { toWhatsappHref } from "@/lib/social";
 import { buildBreadcrumbJsonLd, buildFaqJsonLd, serializeJsonLd } from "@/lib/post-content";
-import { CASE_STUDIES } from "@/lib/case-studies";
+import { CASE_STUDIES, coursePath, getCaseStudyForCourse } from "@/lib/case-studies";
+import { getHeldCourses } from "@/lib/data";
 import { siteImagePath } from "@/lib/image-loader";
 
 // صفحه‌ی کم‌تغییر: ISR هر ۱۲ ساعت (بودجه‌ی نوشتن KV؛ docs/perf/cache-images.md)
@@ -132,6 +133,30 @@ export default async function AboutPage() {
     socialLinks,
     phoneNumbers,
   } = await getAboutPageData();
+
+  // کارت‌های سوابق اجرایی: نمونه‌کارهای دستی + دوره‌های «برگزار شده»‌ی پنل ادمین که نمونه‌کار جدا ندارند
+  const experienceCards = [
+    ...CASE_STUDIES.slice(0, 4).map((study) => ({
+      key: study.slug,
+      href: `/case-studies/${study.slug}`,
+      badge: study.courseName || "پروژه هوش مصنوعی",
+      client: study.client.name,
+      title: study.title,
+      summary: study.summary,
+      cta: "مطالعه مستندات و دستاوردها",
+    })),
+    ...(await getHeldCourses())
+      .filter((c) => !getCaseStudyForCourse(c.slug))
+      .map((c) => ({
+        key: c.slug,
+        href: coursePath(c.slug),
+        badge: "دوره برگزار شده",
+        client: c.client_name || c.audience,
+        title: c.title,
+        summary: c.description,
+        cta: "مشاهده صفحه دوره",
+      })),
+  ];
 
   const socialItems = [
     { key: "instagram", label: "اینستاگرام", icon: Instagram, href: socialLinks.instagram },
@@ -419,7 +444,7 @@ export default async function AboutPage() {
                 سوابق اجرایی در صنایع مادر
               </span>
               <h2 className="text-2xl font-black text-white md:text-3xl mt-2">
-                تجربه‌های عملیاتی در فولاد خوزستان و صنایع پیشرو
+                تجربه‌ی عملی در سازمان‌های صنعتی و صنایع پیشرو
               </h2>
             </div>
             <Link
@@ -432,29 +457,29 @@ export default async function AboutPage() {
           </div>
 
           <div className="grid gap-5 md:grid-cols-2">
-            {CASE_STUDIES.slice(0, 4).map((study) => (
+            {experienceCards.map((card) => (
               <Link
-                key={study.slug}
-                href={`/case-studies/${study.slug}`}
+                key={card.key}
+                href={card.href}
                 className="group relative rounded-2xl border border-white/10 bg-white/5 p-6 transition-all duration-200 hover:bg-white/10 hover:border-brand-400/40 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between gap-3 mb-3">
                     <span className="inline-block rounded-full bg-brand-500/20 px-3 py-1 text-xs font-semibold text-brand-300 border border-brand-500/30">
-                      {study.courseName || "پروژه هوش مصنوعی"}
+                      {card.badge}
                     </span>
-                    <span className="text-xs text-slate-300 font-medium">{study.client.name}</span>
+                    <span className="text-xs text-slate-300 font-medium">{card.client}</span>
                   </div>
                   <h3 className="text-base font-bold text-white group-hover:text-brand-300 transition-colors">
-                    {study.title}
+                    {card.title}
                   </h3>
                   <p className="mt-2 text-xs leading-6 text-slate-300 line-clamp-2">
-                    {study.summary}
+                    {card.summary}
                   </p>
                 </div>
 
                 <div className="mt-5 flex items-center gap-1.5 text-xs font-bold text-brand-300 group-hover:translate-x-[-4px] transition-transform">
-                  مطالعه مستندات و دستاوردها
+                  {card.cta}
                   <ArrowLeft className="h-3.5 w-3.5" />
                 </div>
               </Link>
